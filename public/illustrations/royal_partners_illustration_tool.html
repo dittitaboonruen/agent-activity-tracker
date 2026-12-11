@@ -10210,6 +10210,11 @@ const state = { age:35, gender:'ชาย', sum:1000000, tax:0.1, tab:'paylife20
   standardSavedSum:1000000
 };
 
+// The server enables this flag only in an authenticated QA preview.
+// The query parameter is UI-only; the calculation endpoint independently authorizes every request.
+const savingsQaMode = new URLSearchParams(location.search).get('savingsQA')==='1';
+let savingsQaManualPremium = '';
+let savingsQaRequest = null;
 const TABS = [
   {id:'paylife20', label:'20PL + เลือกความคุ้มครองเอง', group:'life'},
   {id:'pay20happy', label:'20PL + Health Happy', group:'life'},
@@ -10221,8 +10226,8 @@ const TABS = [
   {id:'excellent', label:'Excellent', group:'savings'},
   {id:'pay25', label:'15 Pay 25', group:'savings'},
   {id:'pay5Foundation', label:'5 Pay 10 · กำลังพัฒนา', group:'savings', comingSoon:true},
-  {id:'savingSureFoundation', label:'AIA Saving Sure (Non Par) · กำลังพัฒนา', group:'savings', comingSoon:true},
-  {id:'lifetimeIncomeFoundation', label:'AIA Lifetime Income 9/99 (Par) · กำลังพัฒนา', group:'savings', comingSoon:true},
+  {id:'savingSureFoundation', label:'AIA Saving Sure (Non Par) · '+(savingsQaMode?'QA':'กำลังพัฒนา'), group:'savings', comingSoon:!savingsQaMode},
+  {id:'lifetimeIncomeFoundation', label:'AIA Lifetime Income 9/99 (Par) · '+(savingsQaMode?'QA':'กำลังพัฒนา'), group:'savings', comingSoon:!savingsQaMode},
   {id:'ciprocare', label:'CI Pro Care', group:'ci'},
   {id:'cisupercare', label:'CI SuperCare', group:'ci'},
   {id:'annuityfix', label:'Annuity Fix', group:'retirement'},
@@ -18767,13 +18772,69 @@ function viewTermFoundation(app){
   panel.appendChild(row);
 }
 
+/* ===================== Savings QA only — uses existing inputs and protected server API ===================== */
+function viewSavingsQa(app,plan){
+  const isSure=plan==='savingSure';
+  const title=isSure?'AIA Saving Sure (Non Par)':'AIA Lifetime Income 9/99 (Par)';
+  app.innerHTML=panelShell('savings',title,(isSure?'ชำระเบี้ย 10 ปี':'ชำระเบี้ย 9 ปี')+' • คุ้มครองถึงอายุ 99 ปี • ทดสอบภายในเท่านั้น');
+  const panel=app.querySelector('.panel');
+  panel.querySelector('.rp-selected-badge').textContent='Internal QA';
+  const note=document.createElement('p');
+  note.setAttribute('role','note');
+  note.style.cssText='padding:12px;background:#fff1d5;border-radius:8px;font-size:13px;line-height:1.6';
+  note.textContent='ใช้ช่องอายุ เพศ ทุนประกันด้านบน · ทดสอบเฉพาะเบี้ยรายปีและผลประโยชน์กรณีมีชีวิตอยู่ · ยังไม่รวมภาษี เงินปันผล มูลค่าเวนคืน และผลประโยชน์กรณีเสียชีวิต · ไม่ใช้ข้อมูลลูกค้าจริงหรือเสนอขาย';
+  panel.appendChild(note);
+  const controls=document.createElement('div');controls.className='pl20-rider-wrap';
+  if(!isSure){
+    const label=document.createElement('label');label.textContent='เบี้ยรายปีจากใบเสนอขาย AIA (บาท)';
+    const input=document.createElement('input');input.type='number';input.min='0.01';input.step='0.01';input.value=savingsQaManualPremium;input.style.cssText='display:block;max-width:320px;width:100%;padding:10px;border:1px solid #d9d2bf;border-radius:8px';
+    label.appendChild(input);controls.appendChild(label);
+    input.addEventListener('input',()=>{savingsQaManualPremium=input.value;resultArea.replaceChildren();status.textContent='กรุณากดคำนวณใหม่';if(savingsQaRequest)savingsQaRequest.abort();button.disabled=false;});
+  }
+  const button=document.createElement('button');button.type='button';button.className='btn-export';button.textContent='คำนวณผลทดสอบ';controls.appendChild(button);
+  panel.appendChild(controls);
+  const status=document.createElement('p');status.setAttribute('role','status');status.textContent='กรุณากดคำนวณหลังกรอกข้อมูล';panel.appendChild(status);
+  const resultArea=document.createElement('div');panel.appendChild(resultArea);
+  button.addEventListener('click',async()=>{
+    if(savingsQaRequest)savingsQaRequest.abort();
+    resultArea.replaceChildren();
+    const age=Number(document.getElementById('in-age').value),sum=parseInsuredAmount(document.getElementById('in-sum').value);
+    if(!document.getElementById('in-age').value.trim()||!Number.isInteger(age)||age<1||age>(isSure?50:65)||!validateSumInsured(sum).ok||!Number.isSafeInteger(sum)){
+      status.textContent='กรุณาตรวจสอบอายุ (1–'+(isSure?50:65)+' ปี) และทุนประกันเต็มบาท';return;
+    }
+    const annualPremium=Number(savingsQaManualPremium);
+    if(!isSure&&(!Number.isFinite(annualPremium)||annualPremium<=0)){status.textContent='กรุณากรอกเบี้ยจากใบเสนอขาย AIA ก่อน';return;}
+    const controller=new AbortController();savingsQaRequest=controller;button.disabled=true;status.textContent='กำลังคำนวณ…';
+    try{
+      const response=await fetch('/agent/calculators/savings-preview/calculate',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'same-origin',signal:controller.signal,body:JSON.stringify({plan,issueAge:age,sumAssured:sum,...(!isSure?{annualPremium}: {})})});
+      const data=await response.json();
+      if(!response.ok)throw Error(data.error||'คำนวณไม่สำเร็จ');
+      if(controller.signal.aborted||!panel.isConnected)return;
+      const wrap=document.createElement('div');wrap.className='summary smart-summary-grid';
+      const last=data.rows[data.rows.length-1];
+      const pairs=[['เบี้ยรายปี',data.annualPremium],['เบี้ยรวม',data.totalPremium],['เงินคืนรายงวดรวม',last.cumulativeCash],['เงินครบกำหนดสัญญา',last.maturity],['รวมผลประโยชน์ที่รับรอง',data.totalGuaranteedSurvival]];
+      for(const [label,val] of pairs){const stat=document.createElement('div');stat.className='stat';const l=document.createElement('div');l.className='lbl';l.textContent=label;const v=document.createElement('div');v.className='val';v.textContent=fmt20(val);stat.append(l,v);wrap.appendChild(stat);}
+      resultArea.appendChild(wrap);
+      const source=document.createElement('p');source.style.fontSize='12px';source.textContent='แหล่งเบี้ย: '+data.source+' • ยังไม่ผ่าน QA เทียบ iPOS+';resultArea.appendChild(source);
+      const ledger=document.createElement('div');ledger.className='ledger-wrap';ledger.innerHTML='<h3>ตารางผลประโยชน์รายปี (Internal QA)</h3><div class="ledger-el"></div>';
+      resultArea.appendChild(ledger);
+      renderLedger(ledger.querySelector('.ledger-el'),data.rows.map(r=>({...r,age:r.ageEnd,maturityAmount:r.maturity})),[{key:'year',label:'ปีกรมธรรม์'},{key:'age',label:'อายุสิ้นปี*'},{key:'premium',label:'เบี้ยรายปี'},{key:'cumulativePremium',label:'เบี้ยสะสม'},{key:'cash',label:'เงินคืนรายปี'},{key:'cumulativeCash',label:'เงินคืนสะสม'},{key:'maturityAmount',label:'ครบสัญญา'}]);
+      const disclaimer=document.createElement('p');disclaimer.style.fontSize='12px';disclaimer.textContent='* อายุจำลองตามปีกรมธรรม์ ต้องตรวจสอบวันครบรอบจริงกับ iPOS+ • ไม่เปิด PDF';resultArea.appendChild(disclaimer);
+      status.textContent='คำนวณเสร็จ — รอเปรียบเทียบ AIA';
+    }catch(e){if(!controller.signal.aborted&&panel.isConnected)status.textContent=e.message||'คำนวณไม่สำเร็จ';}
+    finally{if(savingsQaRequest===controller){savingsQaRequest=null;button.disabled=false;}}
+  });
+  const disabled=document.createElement('div');disabled.className='export-row';disabled.innerHTML='<button type="button" class="btn-export" disabled aria-disabled="true">PDF ยังไม่เปิดใช้งาน</button>';panel.appendChild(disabled);
+}
+
 /* ===================== main render ===================== */
 function render(){
+  if(savingsQaRequest){savingsQaRequest.abort();savingsQaRequest=null;}
   syncSelectedPlanSumMinimum();
   syncTabActive();
   const app = document.getElementById('app');
   app.innerHTML = '';
-  const map = { excellent:viewExcellent, pay25:viewPay25, paylife20:view20PayLife, paylifeplus:viewPayLifePlus, plusHappy:app=>viewPlusHealth(app,'happy'), plusSaver:app=>viewPlusHealth(app,'saver'), pay20happy:app=>view20HealthCombo(app,'happy'), pay20saver:app=>view20HealthCombo(app,'saver'), ciprocare:viewCIProCare, cisupercare:viewCISuperCare, annuityfix:viewAnnuityFix, annuitysure:viewAnnuitySure, legacy:viewLegacyPrestige, termFoundation:viewTermFoundation };
+  const map = { excellent:viewExcellent, pay25:viewPay25, paylife20:view20PayLife, paylifeplus:viewPayLifePlus, plusHappy:app=>viewPlusHealth(app,'happy'), plusSaver:app=>viewPlusHealth(app,'saver'), pay20happy:app=>view20HealthCombo(app,'happy'), pay20saver:app=>view20HealthCombo(app,'saver'), ciprocare:viewCIProCare, cisupercare:viewCISuperCare, annuityfix:viewAnnuityFix, annuitysure:viewAnnuitySure, legacy:viewLegacyPrestige, termFoundation:viewTermFoundation, savingSureFoundation:app=>viewSavingsQa(app,'savingSure'), lifetimeIncomeFoundation:app=>viewSavingsQa(app,'lifetimeIncome') };
   map[state.tab](app);
 }
 
@@ -18858,6 +18919,8 @@ function wireInputs(){
     setSumValidationUI(validation);
     if(validation.ok){
       state.sum=numericValue;
+      render();
+    }else if(savingsQaMode && ['savingSureFoundation','lifetimeIncomeFoundation'].includes(state.tab)){
       render();
     }
     if(/^\d+(?:\.\d{0,2})?$/.test(raw)){
