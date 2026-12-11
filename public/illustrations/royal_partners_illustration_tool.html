@@ -10138,7 +10138,7 @@ function renderLedger(el, rows, cols){
       const v = r[c.key];
       if(v===null || v===undefined) return '<td class="dim">—</td>';
       if(c.key==='year' || c.key==='age') return `<td>${v}</td>`;
-      return `<td>${fmt(v)}</td>`;
+      return `<td>${c.format ? c.format(v) : fmt(v)}</td>`;
     }).join('') + '</tr>';
   }).join('');
   el.innerHTML = `<table class="ledger"><thead>${thead}</thead><tbody>${tbody}</tbody></table>`;
@@ -18818,7 +18818,7 @@ function viewSavingsQa(app,plan){
       const source=document.createElement('p');source.style.fontSize='12px';source.textContent='แหล่งเบี้ย: '+data.source+' • ยังไม่ผ่าน QA เทียบ iPOS+';resultArea.appendChild(source);
       const ledger=document.createElement('div');ledger.className='ledger-wrap';ledger.innerHTML='<h3>ตารางผลประโยชน์รายปี (Internal QA)</h3><div class="ledger-el"></div>';
       resultArea.appendChild(ledger);
-      renderLedger(ledger.querySelector('.ledger-el'),data.rows.map(r=>({...r,age:r.ageEnd,maturityAmount:r.maturity})),[{key:'year',label:'ปีกรมธรรม์'},{key:'age',label:'อายุสิ้นปี*'},{key:'premium',label:'เบี้ยรายปี'},{key:'cumulativePremium',label:'เบี้ยสะสม'},{key:'cash',label:'เงินคืนรายปี'},{key:'cumulativeCash',label:'เงินคืนสะสม'},{key:'maturityAmount',label:'ครบสัญญา'}]);
+      renderLedger(ledger.querySelector('.ledger-el'),data.rows.map(r=>({...r,age:r.ageEnd,maturityAmount:r.maturity})),[{key:'year',label:'ปีกรมธรรม์'},{key:'age',label:'อายุสิ้นปี*'},{key:'premium',label:'เบี้ยรายปี',format:fmt20},{key:'cumulativePremium',label:'เบี้ยสะสม',format:fmt20},{key:'cash',label:'เงินคืนรายปี',format:fmt20},{key:'cumulativeCash',label:'เงินคืนสะสม',format:fmt20},{key:'maturityAmount',label:'ครบสัญญา',format:fmt20}]);
       const disclaimer=document.createElement('p');disclaimer.style.fontSize='12px';disclaimer.textContent='* อายุจำลองตามปีกรมธรรม์ ต้องตรวจสอบวันครบรอบจริงกับ iPOS+ • ไม่เปิด PDF';resultArea.appendChild(disclaimer);
       status.textContent='คำนวณเสร็จ — รอเปรียบเทียบ AIA';
     }catch(e){if(!controller.signal.aborted&&panel.isConnected)status.textContent=e.message||'คำนวณไม่สำเร็จ';}
