@@ -12,7 +12,7 @@ function safePdfFilename(raw: string): string {
   return cleaned.toLowerCase().endsWith(".pdf") ? cleaned : cleaned + ".pdf";
 }
 
-export default function CalculatorPdfDelivery() {
+export default function CalculatorPdfDelivery({savingsQa = false}: {savingsQa?: boolean} = {}) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const urlRef = useRef<string | null>(null);
   const [document, setDocument] = useState<PdfDocument | null>(null);
@@ -157,7 +157,7 @@ export default function CalculatorPdfDelivery() {
       <iframe
         ref={frameRef}
         title="เครื่องมือคำนวณและจัดทำใบสรุปประกอบการเสนอขาย"
-        src="/illustrations/royal_partners_illustration_tool.html"
+        src={savingsQa ? "/illustrations/royal_partners_illustration_tool.html?savingsQA=1" : "/illustrations/royal_partners_illustration_tool.html"}
         sandbox="allow-scripts allow-downloads allow-same-origin allow-modals allow-popups allow-popups-to-escape-sandbox"
         referrerPolicy="no-referrer"
         style={{
