@@ -1,0 +1,1 @@
+export function calculateTerm(input:{term:number;issueAge:number;gender:string;sumAssured:number;rawRates?:string}):{term:number;issueAge:number;sumAssured:number;standardPremium:number;discount:number;annualPremium:number;totalPremium:number;source:string;isSalesReady:false;rows:{year:number;age:number;premium:number;cumulative:number;coverage:number}[]};
