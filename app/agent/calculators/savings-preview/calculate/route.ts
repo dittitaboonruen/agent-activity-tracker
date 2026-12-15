@@ -21,8 +21,8 @@ export async function POST(request:Request) {
     if (input.plan === "lifetimeIncome") {
       const result = calculateLifetimeV2({issueAge:input.issueAge,gender:input.gender,sumAssured:input.sumAssured,reference:input.reference===true,rawData:process.env.LIFETIME_INCOME_V2_DATA_JSON});
       return reply({...result,rows:result.rows.map(row=>{
-        const {year,ageStart,ageEnd,cash,maturity,cashPct,premium,cumulativePremium,cumulativeCash,baseCoverage}=row as {year:number;ageStart:number;ageEnd:number;cash:number;maturity:number;cashPct:number;premium:number|null;cumulativePremium:number|null;cumulativeCash:number;baseCoverage:number};
-        return {year,ageStart,ageEnd,cash,maturity,cashPct,premium,cumulativePremium,cumulativeCash,baseCoverage};
+        const {year,ageStart,ageEnd,cash,maturity,cashPct,premium,cumulativePremium,cumulativeCash,baseCoverage,deathBenefit,dividends}=row as {year:number;ageStart:number;ageEnd:number;cash:number;maturity:number;cashPct:number;premium:number|null;cumulativePremium:number|null;cumulativeCash:number;baseCoverage:number;deathBenefit:number|null;dividends:Record<string,{cashDividend:number|null;terminalDeath:number|null;deathTotal:number|null}>};
+        return {year,ageStart,ageEnd,cash,maturity,cashPct,premium,cumulativePremium,cumulativeCash,baseCoverage,deathBenefit,dividends:Object.fromEntries(Object.entries(dividends).map(([id,d])=>[id,{cashDividend:d.cashDividend,terminalDeath:d.terminalDeath,deathTotal:d.deathTotal}]))};
       })});
     }
     const premium = resolvePreviewPremium({plan:input.plan,issueAge:input.issueAge,sumAssured:input.sumAssured,
