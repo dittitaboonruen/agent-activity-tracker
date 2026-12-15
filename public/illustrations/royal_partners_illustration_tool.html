@@ -18780,7 +18780,7 @@ function viewTermFoundation(app){
  for(let i=0;i<term;i++){const w=980/term,x=10+i*w;shape('rect',{x,y:53,width:w-3,height:23,rx:3,fill:'#A98143'});shape('text',{x:x+w/2,y:69,'text-anchor':'middle',fill:'white','font-size':12},i+1);shape('path',{d:'M'+(x+w/2)+' 83 l-5 9 h10 Z',fill:'#A98143'});}
  shape('text',{x:500,y:118,'text-anchor':'middle',fill:'#0F1B2E','font-size':14},'ชำระเบี้ย '+term+' ปี • คุ้มครอง '+term+' ปี');
  const ledger=document.createElement('div');ledger.className='ledger-wrap';ledger.innerHTML='<h3>ตารางผลประโยชน์รายปี</h3><div class="ledger-el"></div>';area.appendChild(ledger);
- renderLedger(ledger.querySelector('.ledger-el'),d.rows,[{key:'year',label:'ปีกรมธรรม์'},{key:'age',label:'อายุ (ต้นปี)'},{key:'coverage',label:'ชีวิต (บาท)',format:fmt20},{key:'premium',label:'เบี้ยหลัก',format:fmt20},{key:'cumulative',label:'เบี้ยสะสม',format:fmt20}]);
+ renderLedger(ledger.querySelector('.ledger-el'),d.rows,[{key:'year',label:'ปีกรมธรรม์'},{key:'age',label:'อายุ (ต้นปี)'},{key:'coverage',label:'ชีวิต (บาท)',format:fmt20},{key:'premium',label:'เบี้ยหลัก',format:fmt20}]);
  }catch(e){if(!controller.signal.aborted&&panel.isConnected){status.style.color='#a32129';status.textContent=e.message;}}finally{if(savingsQaRequest===controller)savingsQaRequest=null;}},250);
  controller.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
 }
