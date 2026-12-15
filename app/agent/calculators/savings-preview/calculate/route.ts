@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { canAccessSavingsPreview } from "@/lib/savings-preview-access";
 import { calculateSavingsFoundation } from "@/lib/savings-foundation.mjs";
+import { calculateTerm } from "@/lib/term-qa.mjs";
 import { calculateLifetimeV2 } from "@/lib/lifetime-income-v2.mjs";
 import { resolvePreviewPremium } from "@/lib/savings-preview-config.mjs";
 
@@ -15,9 +16,10 @@ export async function POST(request:Request) {
   if (request.headers.get("origin") !== new URL(request.url).origin) return reply({error:"Invalid origin"},403);
   try {
     const input = await request.json();
-    if (!input || !["savingSure","lifetimeIncome"].includes(input.plan) ||
+    if (!input || !["savingSure","lifetimeIncome","term"].includes(input.plan) ||
         typeof input.issueAge !== "number" || typeof input.sumAssured !== "number")
       return reply({error:"ข้อมูลไม่ถูกต้อง"},400);
+    if (input.plan === "term") return reply(calculateTerm({term:input.term,issueAge:input.issueAge,gender:input.gender,sumAssured:input.sumAssured,rawRates:process.env.TERM_QA_RATES_JSON}));
     if (input.plan === "lifetimeIncome") {
       const result = calculateLifetimeV2({issueAge:input.issueAge,gender:input.gender,sumAssured:input.sumAssured,reference:input.reference===true,rawData:process.env.LIFETIME_INCOME_V2_DATA_JSON});
       return reply({...result,rows:result.rows.map(row=>{
