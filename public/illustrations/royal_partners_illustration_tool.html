@@ -16670,11 +16670,17 @@ function closeReportPreview(){
   document.getElementById('report-preview-host').innerHTML = '';
 }
 
+function buildTermRiderQaPage(snapshot){
+ const d=snapshot.data,esc=escapeResourceHtml,m=fmt20,rs=snapshot.riders,total=rs.reduce((n,r)=>n+r.premium,0);
+ const rows=rs.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.note||'—')+'</td><td>'+m(r.premium)+'</td></tr>').join('');
+ return '<section class="ex-report-page" id="term-qa-rider-page-2"><div class="ex-report-inner" style="padding:20px;box-sizing:border-box"><div class="rp-report-head"><div class="rp-report-title">AIA Term '+d.term+' + สัญญาเพิ่มเติม</div></div><div class="rp-section"><div class="rp-section-title">สรุปเบี้ยปีแรก (Internal QA)</div><table class="ex-mini-table" style="width:100%;table-layout:fixed"><thead><tr><th>สัญญาเพิ่มเติม</th><th>ทุน / เงื่อนไข</th><th>เบี้ยปีแรก</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="rp-section"><div class="rp-info-box">เบี้ยหลัก '+m(d.annualPremium)+' บาท<br>เบี้ยเพิ่มเติม '+m(total)+' บาท<br><strong>เบี้ยรวมปีแรก (ทดลอง) '+m(d.annualPremium+total)+' บาท</strong></div></div><div class="rp-red-remark">Internal QA — ใช้สูตร 20PL เดิม ยังไม่ยืนยันสิทธิ์แนบ Term และเงื่อนไขร่วมกัน ห้ามใช้เสนอขาย • เบี้ยปีถัดไปอาจเปลี่ยนแปลง</div><div class="rp-page-number">หน้า 2 / 2 • Report v2.0 QA</div></div></section>';
+}
 function buildTermQaReport(snapshot){
  if(!savingsQaMode||!snapshot?.data)throw Error('ข้อมูล Term ไม่พร้อม');
  const d=snapshot.data, t=d.term;
  if(![5,10,15,20].includes(t)||d.rows.length!==t)throw Error('ข้อมูล Term ไม่ถูกต้อง');
  const esc=escapeResourceHtml, m=fmt20;
+ const riders=snapshot.riders||[];const extra=riders.length?buildTermRiderQaPage(snapshot):'';
  const years=d.rows.map(r=>'<div style="flex:1;text-align:center;background:#d31346;color:white;padding:4px 0;font-size:10px">'+r.year+'</div>').join('');
  const arrows=d.rows.map(()=>'<div style="flex:1;text-align:center;color:#d31346;font-size:12px">▲</div>').join('');
  const rows=d.rows.map(r=>'<tr><td>'+r.year+'</td><td>'+r.age+'</td><td style="background:#e4eff9;color:#14273f">'+m(r.premium)+'</td><td style="background:#e4f1e7;color:#28684b">'+m(r.coverage)+'</td></tr>').join('');
@@ -16685,14 +16691,14 @@ function buildTermQaReport(snapshot){
  '<div class="ex-summary-row" style="display:flex;justify-content:center"><div class="ex-summary-box"><div class="l">เบี้ยสุทธิ / ปี</div><div class="v">'+m(d.annualPremium)+' บาท</div></div><div class="ex-summary-box em"><div class="l">ความคุ้มครองชีวิต</div><div class="v">'+m(d.sumAssured)+' บาท</div></div></div>'+
  '<div class="term-qa-timeline" style="margin:8px 18px;padding:9px;border:1px solid #d9d2bf;font-size:11px"><b style="color:#d31346">ภาพแสดงผลประโยชน์และความคุ้มครองชีวิต</b><div style="margin-top:6px;background:#9893b0;color:white;text-align:center;padding:8px">ความคุ้มครองชีวิต 100% • '+m(d.sumAssured)+' บาท</div><div style="display:flex;gap:2px;margin-top:4px">'+years+'</div><div style="display:flex;gap:2px">'+arrows+'</div><div style="text-align:center">ชำระเบี้ย '+t+' ปี • คุ้มครอง '+t+' ปี</div></div>'+
  '<div class="rp-section"><div class="rp-section-title">1 ตารางแสดงผลประโยชน์รายปี</div></div><div class="ex-plan-grid-report ex-plan-a-only"><div class="ex-plan-card"><div class="ex-plan-title">AIA Term '+t+' — ชำระเบี้ยเต็มสัญญา</div><div class="ex-plan-card-stack"><table class="ex-mini-table term-qa-table"><thead><tr><th>ปีกรมธรรม์</th><th>อายุ (ต้นปี)</th><th>เบี้ยหลัก</th><th>ชีวิต (บาท)</th></tr></thead><tbody>'+rows+'</tbody></table></div></div></div>'+
- '<div class="rp-section rp-ex-section3"><div class="rp-section-title">2 รายละเอียดและเงื่อนไขเพิ่มเติม</div><div class="rp-ex-section3-layout" style="display:block"><div class="rp-info-box"><div class="head">ระยะเวลาความคุ้มครอง</div>ชำระเบี้ย '+t+' ปี และคุ้มครองชีวิต '+t+' ปี • ไม่มีเงินปันผล<br>รายละเอียดเป็นไปตามเงื่อนไขกรมธรรม์</div></div><div class="rp-red-remark rp-red-remark-before-payment">Internal QA — ใช้ทดสอบภายในเท่านั้น ไม่ใช่เอกสารเสนอขายหรือสัญญาประกันภัย</div><div class="rp-ex-payment-wide"><img src="'+esc(GLOBAL_REPORT_PAYMENT.imagePath)+'" alt="รูปแบบการชำระเงิน 0% 4 เดือน" loading="eager" decoding="sync"></div><div style="text-align:center;font-size:9px;color:#847c69">โปรโมชั่นเป็นไปตามเงื่อนไขและระยะเวลาที่บริษัทกำหนด</div></div><div class="ex-footer-spacer"></div><div class="rp-page-number">หน้า 1 / 1 • Report v1.1.0</div></div></section></div></div>';
+ '<div class="rp-section rp-ex-section3"><div class="rp-section-title">2 รายละเอียดและเงื่อนไขเพิ่มเติม</div><div class="rp-ex-section3-layout" style="display:block"><div class="rp-info-box"><div class="head">ระยะเวลาความคุ้มครอง</div>ชำระเบี้ย '+t+' ปี และคุ้มครองชีวิต '+t+' ปี • ไม่มีเงินปันผล<br>รายละเอียดเป็นไปตามเงื่อนไขกรมธรรม์</div></div><div class="rp-red-remark rp-red-remark-before-payment">Internal QA — ใช้ทดสอบภายในเท่านั้น ไม่ใช่เอกสารเสนอขายหรือสัญญาประกันภัย</div><div class="rp-ex-payment-wide"><img src="'+esc(GLOBAL_REPORT_PAYMENT.imagePath)+'" alt="รูปแบบการชำระเงิน 0% 4 เดือน" loading="eager" decoding="sync"></div><div style="text-align:center;font-size:9px;color:#847c69">โปรโมชั่นเป็นไปตามเงื่อนไขและระยะเวลาที่บริษัทกำหนด</div></div><div class="ex-footer-spacer"></div><div class="rp-page-number">หน้า 1 / '+(extra?2:1)+' • Report v1.1.0</div></div></section>'+extra+'</div></div>';
 }
 async function downloadTermQaPDF(btn){
  if(btn.dataset.busy==='1')return;
  const page=document.querySelector('.rp-preview-pdf-source #term-qa-report-page-1');
  if(!page||!window.jspdf?.jsPDF){alert('ไม่พบรายงานหรือระบบ PDF');return;}
  const old=btn.textContent;btn.dataset.busy='1';btn.disabled=true;btn.textContent='กำลังสร้าง PDF...';
- try{await waitForReportResourceImages(page,2500);if(document.fonts?.ready)await document.fonts.ready;fitReportA4Contents(page.parentElement);const img=page.querySelector('.rp-ex-payment-wide img');if(!img?.complete||!img.naturalWidth)throw Error('ไม่สามารถโหลดภาพโปรโมชั่นเดิม');const canvas=await renderReportPageToCanvas(page);const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});pdf.addImage(canvas.toDataURL('image/png'),'PNG',0,0,210,297,undefined,'FAST');await savePdfCrossDevice(pdf,'royal-partner-term-QA-'+Date.now()+'.pdf');}catch(e){alert(e.message||'สร้าง PDF ไม่สำเร็จ');}finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent=old;}
+ try{await waitForReportResourceImages(page,2500);if(document.fonts?.ready)await document.fonts.ready;fitReportA4Contents(page.parentElement);const img=page.querySelector('.rp-ex-payment-wide img');if(!img?.complete||!img.naturalWidth)throw Error('ไม่สามารถโหลดภาพโปรโมชั่นเดิม');const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});const pages=[...page.parentElement.querySelectorAll(':scope > .ex-report-page')];for(let i=0;i<pages.length;i++){if(i)pdf.addPage('a4','portrait');const canvas=await renderReportPageToCanvas(pages[i]);pdf.addImage(canvas.toDataURL('image/png'),'PNG',0,0,210,297,undefined,'FAST');}await savePdfCrossDevice(pdf,'royal-partner-term-QA-'+Date.now()+'.pdf');}catch(e){alert(e.message||'สร้าง PDF ไม่สำเร็จ');}finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent=old;}
 }
 
 function showReportPreview(key){
@@ -18796,8 +18802,42 @@ function viewLegacyPrestige(app){
 }
 
 /* ===================== AIA Term foundation V0.1 (no calculation or export) ===================== */
+function ensureTermRiders(){
+ if(!state.termRiders){state.termRiders=JSON.parse(JSON.stringify(state.paylife20));Object.keys(state.termRiders.riders).forEach(k=>state.termRiders.riders[k]=false);state.termRiders.mode='mainOnly';}
+ return state.termRiders;
+}
+function termRiderControls(box){
+ const ctx=ensureTermRiders();
+ const tpl=document.createElement('template');tpl.innerHTML=riderControlsHTML('termRiders');
+ tpl.content.querySelector('[data-rider-btn="hhkids"]')?.closest('.pl20-rider-card')?.remove();
+ const hb=tpl.content.querySelector('[data-rider-btn="hbextra"]')?.closest('.pl20-rider-card');
+ if(hb)hb.querySelectorAll('.pl20-rider-premium').forEach(e=>{e.textContent='ใช้สูตรเบี้ยเดิม • เงื่อนไขแนบ Term รอตรวจสอบ';});
+ box.appendChild(tpl.content);wireRiderControls(box,'termRiders');
+}
+function termRiderModel(){
+ const ctx=ensureTermRiders(),keys=Object.keys(ctx.riders).filter(k=>ctx.riders[k]&&k!=='hhkids');
+ if(ctx.mode!=='full')return {rows:[],errors:[],selected:0};
+ const errors=[],rows=[];
+ for(const key of keys){
+  const op=ctx.opts;
+  const amountKey={multipayci:'mpSi',tpd:'tpdSi',ciplus:'ciplusSi',citopup:'ctuSi',healthcancer:'hcUnits',cfc:'cfcUnits',ladycare:'lcSi',ai:'aiSi',add:'addSi',adb:'adbSi',hb:'hbDaily',hbextra:'hbExtraDaily'}[key];
+  if(amountKey&&(!Number.isFinite(Number(op[amountKey]))||Number(op[amountKey])<=0)){errors.push(key+': กรุณาระบุทุนหรือจำนวนให้ถูกต้อง');continue;}
+  if(['tpd','ai','add','adb'].includes(key)&&Number(op[amountKey])<100000){errors.push(key+': ทุนขั้นต่ำ 100,000 บาท');continue;}
+  if(key==='ladycare'&&state.gender!=='หญิง'){errors.push('Lady Care: สำหรับเพศหญิง');continue;}
+  if(key==='citopup'&&(!ctx.riders.ciplus||Number(op.ctuSi)>Number(op.ciplusSi)*.4)){errors.push('CI Top Up: ต้องมี CI Plus และทุนไม่เกิน 40%');continue;}
+  if(key==='adb'&&![1,2,3].includes(Number(op.adbClass))){errors.push('ADB: ชั้นอาชีพ 1–3');continue;}
+  if(key==='hbextra'&&Number(op.hbExtraDaily)%100!==0){errors.push('HB Extra: ค่าชดเชยเป็นจำนวนเท่าของ 100');continue;}
+  if(['healthcancer','cfc'].includes(key)&&!Number.isInteger(Number(op[amountKey]))){errors.push(key+': จำนวนหน่วยต้องเป็นจำนวนเต็ม');continue;}
+  // Reuse the existing formula with an isolated temporary context, never mutate 20PL.
+  const isolated={opts:ctx.opts,riders:Object.fromEntries(Object.keys(ctx.riders).map(k=>[k,k===key||(key==='citopup'&&k==='ciplus')]))};
+  state.termRiderCalculation=isolated;
+  try{const computed=get20PayLifeSelectedRiders('termRiderCalculation');const row=key==='citopup'?computed.find(r=>r.name==='AIA CI Top Up'):computed[0];if(!row||!Number.isFinite(row.premium)||row.premium<=0)errors.push(key+': ไม่มีเบี้ยที่ใช้ได้ตามสูตรเดิม');else rows.push({...row,key});}catch(e){errors.push(key+': ไม่สามารถคำนวณเบี้ย');}finally{delete state.termRiderCalculation;}
+ }
+ return {rows,errors,selected:keys.length};
+}
 function viewTermFoundation(app){
  if(!savingsQaMode){app.textContent='กำลังพัฒนา';return;}
+ const ctx=ensureTermRiders();
  const term=state.termFoundation.term, age=Number(document.getElementById('in-age').value),sum=parseInsuredAmount(document.getElementById('in-sum').value);
  const max={5:59,10:55,15:50,20:45};
  app.innerHTML=panelShell('life','AIA Term '+term,'ชำระเบี้ย '+term+' ปี • คุ้มครองชีวิต '+term+' ปี • Internal QA');
@@ -18809,6 +18849,7 @@ function viewTermFoundation(app){
  for(const n of [5,10,15,20]){const option=document.createElement('option');option.value=String(n);option.textContent=n+' ปี (อายุ 20–'+max[n]+' ปี)';option.selected=n===term;option.disabled=n!==term&&(!Number.isInteger(age)||age<20||age>max[n]);select.appendChild(option);}
  select.onchange=()=>{state.termFoundation.term=Number(select.value);render();};controls.appendChild(select);panel.appendChild(controls);
  const notice=document.createElement('p');notice.style.cssText='color:#a32129;font-weight:700';notice.textContent='อายุรับประกัน 20–'+max[term]+' ปี • ทุนขั้นต่ำ 350,000 บาท';panel.appendChild(notice);
+ const modes=document.createElement('div');modes.className='pl20-mode-tabs';for(const [id,label] of [['mainOnly','Term อย่างเดียว'],['full','Term + สัญญาเพิ่มเติม']]){const button=document.createElement('button');button.type='button';button.className='pl20-mode-btn '+(ctx.mode===id?'active':'');button.textContent=label;button.onclick=()=>{ctx.mode=id;render();};modes.appendChild(button);}panel.appendChild(modes);
  const status=document.createElement('p');status.setAttribute('role','status');panel.appendChild(status);
  const area=document.createElement('div');panel.appendChild(area);
  const pdf=document.createElement('button');pdf.className='btn-export';pdf.disabled=true;pdf.textContent='ดูใบสรุปฉบับเต็ม';panel.appendChild(pdf);
@@ -18826,8 +18867,10 @@ function viewTermFoundation(app){
  shape('rect',{x:10,y:10,width:980,height:35,rx:5,fill:'#9692B0'});shape('text',{x:500,y:32,'text-anchor':'middle',fill:'white','font-size':16},'ความคุ้มครองชีวิต 100% • '+fmt20(d.sumAssured)+' บาท');
  for(let i=0;i<term;i++){const w=980/term,x=10+i*w;shape('rect',{x,y:53,width:w-3,height:23,rx:3,fill:'#A98143'});shape('text',{x:x+w/2,y:69,'text-anchor':'middle',fill:'white','font-size':12},i+1);shape('path',{d:'M'+(x+w/2)+' 83 l-5 9 h10 Z',fill:'#A98143'});}
  shape('text',{x:500,y:118,'text-anchor':'middle',fill:'#0F1B2E','font-size':14},'ชำระเบี้ย '+term+' ปี • คุ้มครอง '+term+' ปี');
+ const model=termRiderModel();
+ if(ctx.mode==='full'){const box=document.createElement('div');box.className='pl20-rider-wrap';termRiderControls(box);area.appendChild(box);const note=document.createElement('p');note.style.cssText='color:#a32129;font-weight:700';note.textContent='Internal QA: เบี้ยทดลองจากสูตร 20PL เดิม • ยังไม่ยืนยันสิทธิ์แนบกับ Term '+term+' หรือเงื่อนไขร่วมกัน • ห้ามใช้เสนอขาย';area.appendChild(note);const summary=document.createElement('div');summary.className='ledger-wrap';summary.innerHTML='<h3>สรุปเบี้ยสัญญาเพิ่มเติมปีแรก (ทดลอง)</h3><div class="term-rider-ledger"></div>';area.appendChild(summary);renderLedger(summary.querySelector('.term-rider-ledger'),model.rows,[{key:'name',label:'สัญญาเพิ่มเติม'},{key:'note',label:'ทุน / เงื่อนไข'},{key:'premium',label:'เบี้ยปีแรก',format:fmt20}]);const total=document.createElement('p');total.style.fontWeight='700';total.textContent=model.errors.length?'ยังคำนวณยอดรวมไม่ได้: '+model.errors.join(' • '):'เบี้ยสัญญาเพิ่มเติมรวม '+fmt20(model.rows.reduce((n,r)=>n+r.premium,0))+' บาท • เบี้ยรวมปีแรก (ทดลอง) '+fmt20(d.annualPremium+model.rows.reduce((n,r)=>n+r.premium,0))+' บาท';summary.appendChild(total);}
  const ledger=document.createElement('div');ledger.className='ledger-wrap';ledger.innerHTML='<h3>ตารางผลประโยชน์รายปี</h3><div class="ledger-el"></div>';area.appendChild(ledger);
- pdf.disabled=false;pdf.onclick=()=>showReportPreview('termQa',{data:d,gender:state.gender,fullName:[state.customer.firstName,state.customer.lastName].filter(Boolean).join(' ')});
+ pdf.disabled=model.errors.length>0;pdf.onclick=()=>showReportPreview('termQa',{data:d,gender:state.gender,fullName:[state.customer.firstName,state.customer.lastName].filter(Boolean).join(' '),riders:model.rows});
  renderLedger(ledger.querySelector('.ledger-el'),d.rows,[{key:'year',label:'ปีกรมธรรม์'},{key:'age',label:'อายุ (ต้นปี)'},{key:'coverage',label:'ชีวิต (บาท)',format:fmt20},{key:'premium',label:'เบี้ยหลัก',format:fmt20}]);
  }catch(e){if(!controller.signal.aborted&&panel.isConnected){status.style.color='#a32129';status.textContent=e.message;}}finally{if(savingsQaRequest===controller)savingsQaRequest=null;}},250);
  controller.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
