@@ -18830,7 +18830,7 @@ function viewSavingsQa(app,plan){
 /* 9/99 V2 — independent view, protected API, no client-side ratebook */
 let lifetimeQaScenario='2', lifetimeQaTab='benefits', lifetimeQaReference=false;
 function viewLifetimeQaV2(app){
-  app.innerHTML=panelShell('savings','AIA Lifetime Income 9/99 (Par)','ชำระเบี้ย 9 ปี • คุ้มครองถึงอายุ 99 ปี • Internal QA V2.1');
+  app.innerHTML=panelShell('savings','AIA Lifetime Income 9/99 (Par)','ชำระเบี้ย 9 ปี • คุ้มครองถึงอายุ 99 ปี • Internal QA V2.2');
   const panel=app.querySelector('.panel');
   panel.querySelector('.rp-selected-badge').textContent='Internal QA';
   const note=document.createElement('p');note.textContent='คำนวณจากอายุ เพศ และทุนประกันโดยอัตโนมัติ • ข้อมูลที่ยังไม่มีจะแสดง — ไม่ใช่ศูนย์ • ไม่รวมภาษีหรือดอกเบี้ยสะสม • ห้ามใช้เสนอขาย';note.style.cssText='background:#fff1d5;padding:12px;border-radius:8px;font-size:13px';panel.appendChild(note);
@@ -18868,9 +18868,9 @@ function viewLifetimeQaV2(app){
     area.appendChild(scenarioBar);
     const selected=data.scenarios.find(s=>s.id===lifetimeQaScenario);
     const wrap=document.createElement('div');wrap.className='summary smart-summary-grid';
-    const pairs=[['เบี้ยรายปี',data.annualPremium],['เบี้ยสะสม 9 ปี',data.totalPremium],['เงินคืนรายงวด',data.totalCash],['เงินครบสัญญา',data.maturity],['รวมผลประโยชน์ที่รับรอง',data.totalGuaranteedSurvival],['เงินปันผลรวม (ไม่รับรอง)',selected.totalDividend],['เงินรับรวมตามสถานการณ์',selected.totalSurvival]];
+    const pairs=[['เบี้ยรายปี',data.annualPremium],['เบี้ยสะสม 9 ปี',data.totalPremium],['เงินคืนรายงวด',data.totalCash],['เงินครบสัญญา',data.maturity],['เงินปันผลรวม (ไม่รับรอง)',selected.totalDividend],['เงินรับรวมตามสถานการณ์',selected.totalSurvival]];
     for(const [label,val] of pairs){const stat=document.createElement('div');stat.className='stat';const l=document.createElement('div');l.className='lbl';l.textContent=label;const v=document.createElement('div');v.className='val';v.textContent=fmtQa(val);stat.append(l,v);wrap.appendChild(stat);}area.appendChild(wrap);
-    const source=document.createElement('p');source.textContent='แหล่งข้อมูล: '+data.source+' • เงินปันผลไม่รับรองการจ่าย • แสดงเงินปันผลเฉพาะยอดรวมตามสถานการณ์';source.style.fontSize='12px';area.appendChild(source);
+    const source=document.createElement('p');source.textContent='แหล่งข้อมูล: '+data.source+' • เงินปันผลไม่รับรองการจ่าย • แสดงเงินปันผลรายปีเฉพาะข้อมูลที่ยืนยันแล้ว';source.style.fontSize='12px';area.appendChild(source);
     const timeline=document.createElement('div');timeline.className='chart-wrap';timeline.innerHTML='<h3>ภาพแสดงผลประโยชน์และความคุ้มครองชีวิต</h3>';area.appendChild(timeline);
     const scroll=document.createElement('div');scroll.style.overflowX='auto';timeline.appendChild(scroll);
     const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 1100 320');svg.style.cssText='width:100%;min-width:850px;display:block';scroll.appendChild(svg);
@@ -18887,11 +18887,11 @@ function viewLifetimeQaV2(app){
     const tabs=document.createElement('div');tabs.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:16px 0';
     for(const [id,label] of [['benefits','ผลประโยชน์'],['premium','เบี้ยรวม']]){const b=document.createElement('button');b.type='button';b.className='tab savings'+(id===lifetimeQaTab?' active':'');b.textContent=label;b.setAttribute('aria-pressed',String(id===lifetimeQaTab));b.onclick=()=>{lifetimeQaTab=id;draw(data);};tabs.appendChild(b);}area.appendChild(tabs);
     const ledger=document.createElement('div');ledger.className='ledger-wrap';ledger.style.overflowX='auto';area.appendChild(ledger);
-    const rows=data.rows.map(r=>({...r,age:r.ageStart,maturityAmount:r.maturity}));
+    const rows=data.rows.map(r=>({...r,age:r.ageStart,returnAmount:r.maturity||r.cash,...r.dividends[lifetimeQaScenario]}));
     const common=[{key:'year',label:'ปีกรมธรรม์'},{key:'age',label:'อายุ (ต้นปี)'}];
-    const cols=lifetimeQaTab==='benefits'?[['baseCoverage','ฐานความคุ้มครองตามทุน'],['premium','เบี้ยหลัก'],['cash','เงินคืนรายงวด'],['maturityAmount','ครบสัญญา']]:[['premium','เบี้ยรายปี'],['cumulativePremium','เบี้ยสะสม']];
+    const cols=lifetimeQaTab==='benefits'?[['deathBenefit','ชีวิต (บาท)'],['premium','เบี้ยหลัก'],['returnAmount','เงินคืน'],['cashDividend','เงินปันผล'],['terminalDeath','เงินปันผลเมื่อสัญญาสิ้นสุดกรณีเสียชีวิต'],['deathTotal','รวม³']]:[['premium','เบี้ยรายปี'],['cumulativePremium','เบี้ยสะสม']];
     renderLedger(ledger,rows,common.concat(cols.map(([key,label])=>({key,label,format:fmt20}))));
-    const foot=document.createElement('p');foot.style.fontSize='12px';foot.textContent='อายุ ณ ต้นปีกรมธรรม์ • เงินครบสัญญาอยู่แถวอายุ 98 เมื่อสิ้นปีเข้าสู่อายุ 99 • ฐานความคุ้มครองตามทุนไม่ใช่ผลประโยชน์เสียชีวิตฉบับสมบูรณ์ • ไม่แสดงมูลค่าเวนคืนและเงินปันผลรายปี • — = ยังไม่มีข้อมูล';area.appendChild(foot);
+    const foot=document.createElement('p');foot.style.fontSize='12px';foot.textContent='อายุ ณ ต้นปีกรมธรรม์ • เงินครบสัญญาอยู่แถวอายุ 98 เมื่อสิ้นปีเข้าสู่อายุ 99 • ชีวิต = ผลประโยชน์กรณีเสียชีวิตที่ยืนยันแล้ว • รวม³ = ชีวิต + เงินปันผลเมื่อสัญญาสิ้นสุดกรณีเสียชีวิต (ไม่รับรอง) • ไม่แสดงตารางเวนคืน • — = ยังไม่มีข้อมูล';area.appendChild(foot);
   }
 }
 
