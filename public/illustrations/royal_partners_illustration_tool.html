@@ -18830,10 +18830,11 @@ function viewSavingsQa(app,plan){
 /* 9/99 V2 — independent view, protected API, no client-side ratebook */
 let lifetimeQaScenario='2', lifetimeQaTab='benefits', lifetimeQaReference=false;
 function viewLifetimeQaV2(app){
-  app.innerHTML=panelShell('savings','AIA Lifetime Income 9/99 (Par)','ชำระเบี้ย 9 ปี • คุ้มครองถึงอายุ 99 ปี • Internal QA V2.3');
+  app.innerHTML=panelShell('savings','AIA Lifetime Income 9/99 (Par)','ชำระเบี้ย 9 ปี • คุ้มครองถึงอายุ 99 ปี • Internal QA V2.6');
   const panel=app.querySelector('.panel');
   panel.querySelector('.rp-selected-badge').textContent='Internal QA';
   const note=document.createElement('p');note.textContent='คำนวณจากอายุ เพศ และทุนประกันโดยอัตโนมัติ • ข้อมูลที่ยังไม่มีจะแสดง — ไม่ใช่ศูนย์ • ไม่รวมภาษีหรือดอกเบี้ยสะสม • ห้ามใช้เสนอขาย';note.style.cssText='background:#fff1d5;padding:12px;border-radius:8px;font-size:13px';panel.appendChild(note);
+  const limits=document.createElement('p');limits.style.cssText='color:#a32129;font-weight:700;font-size:13px';limits.textContent='อายุรับประกัน 15 วัน – 65 ปี • ทุนประกันขั้นต่ำ 100,000 บาท • อายุไม่ครบ 1 ปี ยังไม่เปิดคำนวณ QA';panel.appendChild(limits);
   const toolbar=document.createElement('div');toolbar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0';
   const ref=document.createElement('button');ref.type='button';ref.className='tab savings';ref.textContent='โหลดกรณีอ้างอิง AIA อายุ 51 ปี';
   ref.onclick=()=>{state.age=51;state.sum=100000;document.getElementById('in-age').value='51';document.getElementById('in-sum').value='100,000';lifetimeQaReference=true;render();};toolbar.appendChild(ref);
@@ -18843,7 +18844,7 @@ function viewLifetimeQaV2(app){
   const area=document.createElement('div');panel.appendChild(area);
   const pdf=document.createElement('div');pdf.className='export-row';pdf.innerHTML='<button class="btn-export" disabled>PDF ยังไม่เปิดใช้งาน</button>';panel.appendChild(pdf);
   const age=Number(document.getElementById('in-age').value),sum=parseInsuredAmount(document.getElementById('in-sum').value),gender=state.gender;
-  if(!document.getElementById('in-age').value.trim()||!Number.isInteger(age)||age<1||age>65||!validateSumInsured(sum).ok||!Number.isSafeInteger(sum)){status.textContent='กรุณาตรวจสอบอายุ 1–65 ปี และทุนประกันเต็มบาท';return;}
+  if(!document.getElementById('in-age').value.trim()||!Number.isInteger(age)||age<1||age>65||!validateSumInsured(sum).ok||!Number.isSafeInteger(sum)){status.style.color='#a32129';status.style.fontWeight='700';status.textContent=age===0?'อายุ 15 วัน – ต่ำกว่า 1 ปี อยู่ในเกณฑ์รับประกัน แต่ยังไม่มีอัตราเบี้ยทารกที่ยืนยัน จึงล็อกการคำนวณ QA': 'ไม่สามารถคำนวณ: อายุไม่เกิน 65 ปี และทุนประกันขั้นต่ำ 100,000 บาท (ทุนเต็มบาท)';return;}
   const reference=lifetimeQaReference&&age===51&&sum===100000;
   if(!reference)lifetimeQaReference=false;
   status.textContent='กำลังคำนวณ…';
@@ -18898,6 +18899,8 @@ function viewLifetimeQaV2(app){
 /* ===================== main render ===================== */
 function render(){
   if(savingsQaRequest){savingsQaRequest.abort();savingsQaRequest=null;}
+  const ageInput=document.getElementById('in-age');
+  if(ageInput){ageInput.max=state.tab==='lifetimeIncomeFoundation'?'65':'75';}
   syncSelectedPlanSumMinimum();
   syncTabActive();
   const app = document.getElementById('app');
