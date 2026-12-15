@@ -19,7 +19,11 @@ export async function POST(request:Request) {
         typeof input.issueAge !== "number" || typeof input.sumAssured !== "number")
       return reply({error:"ข้อมูลไม่ถูกต้อง"},400);
     if (input.plan === "lifetimeIncome") {
-      return reply(calculateLifetimeV2({issueAge:input.issueAge,gender:input.gender,sumAssured:input.sumAssured,reference:input.reference===true,rawData:process.env.LIFETIME_INCOME_V2_DATA_JSON}));
+      const result = calculateLifetimeV2({issueAge:input.issueAge,gender:input.gender,sumAssured:input.sumAssured,reference:input.reference===true,rawData:process.env.LIFETIME_INCOME_V2_DATA_JSON});
+      return reply({...result,rows:result.rows.map(row=>{
+        const {year,ageStart,ageEnd,cash,maturity,cashPct,premium,cumulativePremium,cumulativeCash,baseCoverage}=row as {year:number;ageStart:number;ageEnd:number;cash:number;maturity:number;cashPct:number;premium:number|null;cumulativePremium:number|null;cumulativeCash:number;baseCoverage:number};
+        return {year,ageStart,ageEnd,cash,maturity,cashPct,premium,cumulativePremium,cumulativeCash,baseCoverage};
+      })});
     }
     const premium = resolvePreviewPremium({plan:input.plan,issueAge:input.issueAge,sumAssured:input.sumAssured,
       annualPremium:input.annualPremium,rawRates:process.env.SAVINGS_SURE_RATES_JSON});
