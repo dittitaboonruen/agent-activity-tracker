@@ -9337,6 +9337,25 @@ body > .rp-sales-shell .plus-ledger table thead th *{
  width:100%!important;box-sizing:border-box!important;min-width:0!important;
 }
 </style>
+<style>
+/* Term QA only: natural A4 width, no intrinsic promo image overflow. */
+#term-qa-report-page-1{width:794px!important;max-width:none!important;height:1123px!important;min-height:1123px!important;box-sizing:border-box!important;overflow:hidden!important}
+#term-qa-report-page-1>.ex-report-inner{display:flex!important;flex-direction:column!important;width:100%!important;max-width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;padding:14px 24px 12px!important;margin:0!important;box-sizing:border-box!important;gap:7px!important;align-items:stretch!important}
+#term-qa-report-page-1>.ex-report-inner>*{flex-shrink:0;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+#term-qa-report-page-1 .rp-report-head,#term-qa-report-page-1 .rp-report-meta,#term-qa-report-page-1 .rp-section,#term-qa-report-page-1 .ex-plan-grid-report{width:100%!important;max-width:100%!important;margin:0!important}
+#term-qa-report-page-1 .ex-summary-row{width:100%!important;max-width:100%!important;margin:0!important;gap:10px!important}
+#term-qa-report-page-1 .ex-summary-box{flex:0 1 45%!important;min-width:0!important}
+#term-qa-report-page-1 .ex-plan-grid-report{display:block!important}
+#term-qa-report-page-1 .ex-plan-card,#term-qa-report-page-1 .ex-plan-card-stack{width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;box-sizing:border-box!important}
+#term-qa-report-page-1 .term-qa-table{width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;height:auto!important}
+#term-qa-report-page-1 .term-qa-table th,#term-qa-report-page-1 .term-qa-table td{font-size:13px!important;line-height:1.25!important;height:auto!important;padding:var(--term-row-pad,5px) 5px!important;text-align:center!important;white-space:nowrap!important}
+#term-qa-report-page-1 .rp-ex-section3-layout{width:100%!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important}
+#term-qa-report-page-1 .rp-ex-payment-wide{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;margin:5px 0 0!important;padding:3px!important;box-sizing:border-box!important;overflow:hidden!important}
+#term-qa-report-page-1 .rp-ex-payment-wide img{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:120px!important;object-fit:contain!important;object-position:center!important;margin:0 auto!important}
+#term-qa-report-page-1 .ex-footer-spacer{display:none!important}
+#term-qa-report-page-1 .rp-page-number{position:static!important;margin-top:auto!important;text-align:right!important;flex-shrink:0!important}
+#term-qa-report-page-1 .term-qa-timeline{margin:0!important;width:100%!important}
+</style>
 </head>
 <body>
 
@@ -16659,14 +16678,14 @@ function buildTermQaReport(snapshot){
  const years=d.rows.map(r=>'<div style="flex:1;text-align:center;background:#d31346;color:white;padding:4px 0;font-size:10px">'+r.year+'</div>').join('');
  const arrows=d.rows.map(()=>'<div style="flex:1;text-align:center;color:#d31346;font-size:12px">▲</div>').join('');
  const rows=d.rows.map(r=>'<tr><td>'+r.year+'</td><td>'+r.age+'</td><td style="background:#e4eff9;color:#14273f">'+m(r.premium)+'</td><td style="background:#e4f1e7;color:#28684b">'+m(r.coverage)+'</td></tr>').join('');
- return '<div class="rp-report" data-report-version="1.0.0"><div class="rp-report-pages"><section class="ex-report-page" id="term-qa-report-page-1"><div class="ex-report-inner">'+
+ return '<div class="rp-report" data-report-version="1.1.0"><div class="rp-report-pages"><section class="ex-report-page" id="term-qa-report-page-1" style="--term-row-pad:'+({5:12,10:8,15:4,20:2}[t])+'px"><div class="ex-report-inner">'+
  '<div class="rp-report-head"><div><div class="rp-report-title">AIA Term '+t+'</div></div><div class="rp-report-sum"><div class="l">จำนวนเงินเอาประกันภัย</div><div class="v">'+m(d.sumAssured)+' บาท</div></div></div>'+
  '<div style="padding:6px 18px;background:#fffdf8;border-bottom:1px solid #d9d2bf"><div style="font-size:9px;color:#847c69">ชื่อลูกค้า</div><div style="font-size:14px;font-weight:700;color:#0f1b2e">'+esc(snapshot.fullName||'—')+'</div></div>'+
  '<div class="rp-report-meta"><div class="cell"><div class="l">เพศ</div><div class="v">'+esc(snapshot.gender)+'</div></div><div class="cell"><div class="l">อายุ</div><div class="v">'+d.issueAge+' ปี</div></div><div class="cell"><div class="l">ระยะชำระเบี้ย</div><div class="v">'+t+' ปี</div></div></div>'+
  '<div class="ex-summary-row" style="display:flex;justify-content:center"><div class="ex-summary-box"><div class="l">เบี้ยสุทธิ / ปี</div><div class="v">'+m(d.annualPremium)+' บาท</div></div><div class="ex-summary-box em"><div class="l">ความคุ้มครองชีวิต</div><div class="v">'+m(d.sumAssured)+' บาท</div></div></div>'+
- '<div style="margin:8px 18px;padding:9px;border:1px solid #d9d2bf;font-size:11px"><b style="color:#d31346">ภาพแสดงผลประโยชน์และความคุ้มครองชีวิต</b><div style="margin-top:6px;background:#9893b0;color:white;text-align:center;padding:8px">ความคุ้มครองชีวิต 100% • '+m(d.sumAssured)+' บาท</div><div style="display:flex;gap:2px;margin-top:4px">'+years+'</div><div style="display:flex;gap:2px">'+arrows+'</div><div style="text-align:center">ชำระเบี้ย '+t+' ปี • คุ้มครอง '+t+' ปี</div></div>'+
+ '<div class="term-qa-timeline" style="margin:8px 18px;padding:9px;border:1px solid #d9d2bf;font-size:11px"><b style="color:#d31346">ภาพแสดงผลประโยชน์และความคุ้มครองชีวิต</b><div style="margin-top:6px;background:#9893b0;color:white;text-align:center;padding:8px">ความคุ้มครองชีวิต 100% • '+m(d.sumAssured)+' บาท</div><div style="display:flex;gap:2px;margin-top:4px">'+years+'</div><div style="display:flex;gap:2px">'+arrows+'</div><div style="text-align:center">ชำระเบี้ย '+t+' ปี • คุ้มครอง '+t+' ปี</div></div>'+
  '<div class="rp-section"><div class="rp-section-title">1 ตารางแสดงผลประโยชน์รายปี</div></div><div class="ex-plan-grid-report ex-plan-a-only"><div class="ex-plan-card"><div class="ex-plan-title">AIA Term '+t+' — ชำระเบี้ยเต็มสัญญา</div><div class="ex-plan-card-stack"><table class="ex-mini-table term-qa-table"><thead><tr><th>ปีกรมธรรม์</th><th>อายุ (ต้นปี)</th><th>เบี้ยหลัก</th><th>ชีวิต (บาท)</th></tr></thead><tbody>'+rows+'</tbody></table></div></div></div>'+
- '<div class="rp-section rp-ex-section3"><div class="rp-section-title">2 รายละเอียดและเงื่อนไขเพิ่มเติม</div><div class="rp-ex-section3-layout" style="display:block"><div class="rp-info-box"><div class="head">ระยะเวลาความคุ้มครอง</div>ชำระเบี้ย '+t+' ปี และคุ้มครองชีวิต '+t+' ปี • ไม่มีเงินปันผล<br>รายละเอียดเป็นไปตามเงื่อนไขกรมธรรม์</div></div><div class="rp-red-remark rp-red-remark-before-payment">Internal QA — ใช้ทดสอบภายในเท่านั้น ไม่ใช่เอกสารเสนอขายหรือสัญญาประกันภัย</div><div class="rp-ex-payment-wide"><img src="'+esc(GLOBAL_REPORT_PAYMENT.imagePath)+'" alt="รูปแบบการชำระเงิน 0% 4 เดือน" loading="eager" decoding="sync"></div><div style="text-align:center;font-size:9px;color:#847c69">โปรโมชั่นเป็นไปตามเงื่อนไขและระยะเวลาที่บริษัทกำหนด</div></div><div class="ex-footer-spacer"></div><div class="rp-page-number">หน้า 1 / 1 • Report v1.0.0</div></div></section></div></div>';
+ '<div class="rp-section rp-ex-section3"><div class="rp-section-title">2 รายละเอียดและเงื่อนไขเพิ่มเติม</div><div class="rp-ex-section3-layout" style="display:block"><div class="rp-info-box"><div class="head">ระยะเวลาความคุ้มครอง</div>ชำระเบี้ย '+t+' ปี และคุ้มครองชีวิต '+t+' ปี • ไม่มีเงินปันผล<br>รายละเอียดเป็นไปตามเงื่อนไขกรมธรรม์</div></div><div class="rp-red-remark rp-red-remark-before-payment">Internal QA — ใช้ทดสอบภายในเท่านั้น ไม่ใช่เอกสารเสนอขายหรือสัญญาประกันภัย</div><div class="rp-ex-payment-wide"><img src="'+esc(GLOBAL_REPORT_PAYMENT.imagePath)+'" alt="รูปแบบการชำระเงิน 0% 4 เดือน" loading="eager" decoding="sync"></div><div style="text-align:center;font-size:9px;color:#847c69">โปรโมชั่นเป็นไปตามเงื่อนไขและระยะเวลาที่บริษัทกำหนด</div></div><div class="ex-footer-spacer"></div><div class="rp-page-number">หน้า 1 / 1 • Report v1.1.0</div></div></section></div></div>';
 }
 async function downloadTermQaPDF(btn){
  if(btn.dataset.busy==='1')return;
