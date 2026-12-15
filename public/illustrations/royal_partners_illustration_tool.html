@@ -18772,7 +18772,7 @@ function viewTermFoundation(app){
  const d=await response.json();if(!response.ok)throw Error(d.error||'คำนวณไม่สำเร็จ');if(controller.signal.aborted||!panel.isConnected)return;
  status.textContent='อ้างอิง Benefits Plus 2025 • รอเทียบ iPOS+ • ใช้ทดสอบภายในเท่านั้น';
  const wrap=document.createElement('div');wrap.className='summary smart-summary-grid';
- for(const [name,val] of [['เบี้ยมาตรฐาน / ปี',d.standardPremium],['ส่วนลด / ปี',d.discount],['เบี้ยสุทธิ / ปี',d.annualPremium],['เบี้ยสะสมตลอดสัญญา',d.totalPremium],['ความคุ้มครองชีวิต',d.sumAssured]]){const stat=document.createElement('div');stat.className='stat';const l=document.createElement('div');l.className='lbl';l.textContent=name;const x=document.createElement('div');x.className='val';x.textContent=fmt20(val);stat.append(l,x);wrap.appendChild(stat);}area.appendChild(wrap);
+ for(const [name,val] of [['เบี้ยสุทธิ / ปี',d.annualPremium],['ความคุ้มครองชีวิต',d.sumAssured]]){const stat=document.createElement('div');stat.className='stat';const l=document.createElement('div');l.className='lbl';l.textContent=name;const x=document.createElement('div');x.className='val';x.textContent=fmt20(val);stat.append(l,x);wrap.appendChild(stat);}area.appendChild(wrap);
  const chart=document.createElement('div');chart.className='chart-wrap';chart.innerHTML='<h3>ภาพแสดงผลประโยชน์และความคุ้มครองชีวิต</h3>';area.appendChild(chart);
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 1000 130');svg.style.width='100%';chart.appendChild(svg);
  function shape(tag,attrs,t){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(t!==undefined)el.textContent=t;svg.appendChild(el);}
