@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { canAccessSavingsPreview } from "@/lib/savings-preview-access";
 import { calculateSavingsFoundation } from "@/lib/savings-foundation.mjs";
+import { calculateLifetimeV2 } from "@/lib/lifetime-income-v2.mjs";
 import { resolvePreviewPremium } from "@/lib/savings-preview-config.mjs";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,9 @@ export async function POST(request:Request) {
     if (!input || !["savingSure","lifetimeIncome"].includes(input.plan) ||
         typeof input.issueAge !== "number" || typeof input.sumAssured !== "number")
       return reply({error:"ข้อมูลไม่ถูกต้อง"},400);
+    if (input.plan === "lifetimeIncome") {
+      return reply(calculateLifetimeV2({issueAge:input.issueAge,gender:input.gender,sumAssured:input.sumAssured,reference:input.reference===true,rawData:process.env.LIFETIME_INCOME_V2_DATA_JSON}));
+    }
     const premium = resolvePreviewPremium({plan:input.plan,issueAge:input.issueAge,sumAssured:input.sumAssured,
       annualPremium:input.annualPremium,rawRates:process.env.SAVINGS_SURE_RATES_JSON});
     const result = calculateSavingsFoundation({plan:input.plan,issueAge:input.issueAge,sumAssured:input.sumAssured,
