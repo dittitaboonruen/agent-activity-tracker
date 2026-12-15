@@ -18830,7 +18830,7 @@ function viewSavingsQa(app,plan){
 /* 9/99 V2 — independent view, protected API, no client-side ratebook */
 let lifetimeQaScenario='2', lifetimeQaTab='benefits', lifetimeQaReference=false;
 function viewLifetimeQaV2(app){
-  app.innerHTML=panelShell('savings','AIA Lifetime Income 9/99 (Par)','ชำระเบี้ย 9 ปี • คุ้มครองถึงอายุ 99 ปี • Internal QA V2.2');
+  app.innerHTML=panelShell('savings','AIA Lifetime Income 9/99 (Par)','ชำระเบี้ย 9 ปี • คุ้มครองถึงอายุ 99 ปี • Internal QA V2.3');
   const panel=app.querySelector('.panel');
   panel.querySelector('.rp-selected-badge').textContent='Internal QA';
   const note=document.createElement('p');note.textContent='คำนวณจากอายุ เพศ และทุนประกันโดยอัตโนมัติ • ข้อมูลที่ยังไม่มีจะแสดง — ไม่ใช่ศูนย์ • ไม่รวมภาษีหรือดอกเบี้ยสะสม • ห้ามใช้เสนอขาย';note.style.cssText='background:#fff1d5;padding:12px;border-radius:8px;font-size:13px';panel.appendChild(note);
@@ -18854,7 +18854,7 @@ function viewLifetimeQaV2(app){
       const response=await fetch('/agent/calculators/savings-preview/calculate',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'same-origin',signal:controller.signal,body:JSON.stringify({plan:'lifetimeIncome',issueAge:age,gender,sumAssured:sum,reference})});
       const data=await response.json();if(!response.ok)throw Error(data.error||'คำนวณไม่สำเร็จ');
       if(controller.signal.aborted||!panel.isConnected)return;
-      status.textContent=reference?'กรณีอ้างอิง AIA: อายุ 51 ปี ทุน 100,000 บาท — ยังไม่ยืนยันเพศ; ไม่ใช่ผลคำนวณเบี้ยตามเพศที่เลือก':data.annualPremium===null?'ยังไม่มีเบี้ยที่ยืนยันสำหรับอายุ เพศ และทุนนี้ — แสดงเฉพาะผลประโยชน์ตามทุน':'คำนวณจากข้อมูลอัตราเบี้ยที่ตั้งค่าไว้ — รอ QA เทียบ AIA';
+      status.textContent=reference?'กรณีอ้างอิง AIA: อายุ 51 ปี ทุน 100,000 บาท — ยังไม่ยืนยันเพศ; ไม่ใช่ผลคำนวณเบี้ยตามเพศที่เลือก':data.annualPremium===null?'ยังไม่มีอัตราเบี้ยอ้างอิงสำหรับอายุและเพศนี้':data.premiumStatus==='qaEstimate'?'เบี้ยประมาณการตามสัดส่วนทุนเพื่อ QA เท่านั้น — ยังไม่ยืนยันกับ AIA': 'คำนวณจากข้อมูลอ้างอิง — รอ QA เทียบ AIA';
       draw(data);
     }catch(e){if(!controller.signal.aborted&&panel.isConnected)status.textContent=e.message||'คำนวณไม่สำเร็จ';}
     finally{if(savingsQaRequest===controller)savingsQaRequest=null;}
@@ -18868,9 +18868,9 @@ function viewLifetimeQaV2(app){
     area.appendChild(scenarioBar);
     const selected=data.scenarios.find(s=>s.id===lifetimeQaScenario);
     const wrap=document.createElement('div');wrap.className='summary smart-summary-grid';
-    const pairs=[['เบี้ยรายปี',data.annualPremium],['เบี้ยสะสม 9 ปี',data.totalPremium],['เงินคืนรายงวด',data.totalCash],['เงินครบสัญญา',data.maturity],['เงินปันผลรวม (ไม่รับรอง)',selected.totalDividend],['เงินรับรวมตามสถานการณ์',selected.totalSurvival]];
+    const pairs=[[data.premiumStatus==='qaEstimate'?'เบี้ยรายปี (ประมาณการ)':'เบี้ยรายปี',data.annualPremium],['เบี้ยสะสม 9 ปี',data.totalPremium],['เงินคืนรายงวด',data.totalCash],['เงินครบสัญญา',data.maturity],['เงินปันผลรวม (ไม่รับรอง)',selected.totalDividend],['เงินรับรวมตามสถานการณ์',selected.totalSurvival]];
     for(const [label,val] of pairs){const stat=document.createElement('div');stat.className='stat';const l=document.createElement('div');l.className='lbl';l.textContent=label;const v=document.createElement('div');v.className='val';v.textContent=fmtQa(val);stat.append(l,v);wrap.appendChild(stat);}area.appendChild(wrap);
-    const source=document.createElement('p');source.textContent='แหล่งข้อมูล: '+data.source+' • เงินปันผลไม่รับรองการจ่าย • แสดงเงินปันผลรายปีเฉพาะข้อมูลที่ยืนยันแล้ว';source.style.fontSize='12px';area.appendChild(source);
+    const source=document.createElement('p');source.textContent='แหล่งข้อมูล: '+data.source+' • เงินปันผลไม่รับรองการจ่าย • เงินปันผลรายปีที่ไม่มีข้อมูลจริงใช้ตัวอย่าง Factor จาก Brochure เพื่อ QA เท่านั้น ไม่ใช่อัตราประกาศของ AIA';source.style.fontSize='12px';area.appendChild(source);
     const timeline=document.createElement('div');timeline.className='chart-wrap';timeline.innerHTML='<h3>ภาพแสดงผลประโยชน์และความคุ้มครองชีวิต</h3>';area.appendChild(timeline);
     const scroll=document.createElement('div');scroll.style.overflowX='auto';timeline.appendChild(scroll);
     const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 1100 320');svg.style.cssText='width:100%;min-width:850px;display:block';scroll.appendChild(svg);
@@ -18889,9 +18889,9 @@ function viewLifetimeQaV2(app){
     const ledger=document.createElement('div');ledger.className='ledger-wrap';ledger.style.overflowX='auto';area.appendChild(ledger);
     const rows=data.rows.map(r=>({...r,age:r.ageStart,returnAmount:r.maturity||r.cash,...r.dividends[lifetimeQaScenario]}));
     const common=[{key:'year',label:'ปีกรมธรรม์'},{key:'age',label:'อายุ (ต้นปี)'}];
-    const cols=lifetimeQaTab==='benefits'?[['deathBenefit','ชีวิต (บาท)'],['premium','เบี้ยหลัก'],['returnAmount','เงินคืน'],['cashDividend','เงินปันผล'],['terminalDeath','เงินปันผลเมื่อสัญญาสิ้นสุดกรณีเสียชีวิต'],['deathTotal','รวม³']]:[['premium','เบี้ยรายปี'],['cumulativePremium','เบี้ยสะสม']];
+    const cols=lifetimeQaTab==='benefits'?[['deathBenefit','ชีวิต (บาท)'],['premium','เบี้ยหลัก'],['returnAmount','เงินคืน'],['cashDividend','เงินปันผล*'],['terminalDeath','เงินปันผลเมื่อสัญญาสิ้นสุดกรณีเสียชีวิต'],['deathTotal','รวม³']]:[['premium','เบี้ยรายปี'],['cumulativePremium','เบี้ยสะสม']];
     renderLedger(ledger,rows,common.concat(cols.map(([key,label])=>({key,label,format:fmt20}))));
-    const foot=document.createElement('p');foot.style.fontSize='12px';foot.textContent='อายุ ณ ต้นปีกรมธรรม์ • เงินครบสัญญาอยู่แถวอายุ 98 เมื่อสิ้นปีเข้าสู่อายุ 99 • ชีวิต = ผลประโยชน์กรณีเสียชีวิตที่ยืนยันแล้ว • รวม³ = ชีวิต + เงินปันผลเมื่อสัญญาสิ้นสุดกรณีเสียชีวิต (ไม่รับรอง) • ไม่แสดงตารางเวนคืน • — = ยังไม่มีข้อมูล';area.appendChild(foot);
+    const foot=document.createElement('p');foot.style.fontSize='12px';foot.textContent='อายุ ณ ต้นปีกรมธรรม์ • เงินครบสัญญาอยู่แถวอายุ 98 เมื่อสิ้นปีเข้าสู่อายุ 99 • ชีวิต = ผลประโยชน์กรณีเสียชีวิตที่ยืนยันแล้ว • รวม³ = ชีวิต + เงินปันผลเมื่อสัญญาสิ้นสุดกรณีเสียชีวิต (ไม่รับรอง) • ไม่แสดงตารางเวนคืน • * เงินปันผลอาจเป็นค่าประมาณสำหรับ QA • — = ยังไม่มีข้อมูล';area.appendChild(foot);
   }
 }
 
