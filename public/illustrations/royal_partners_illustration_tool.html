@@ -16676,7 +16676,8 @@ async function downloadTermQaPDF(btn){
  try{await waitForReportResourceImages(page,2500);if(document.fonts?.ready)await document.fonts.ready;fitReportA4Contents(page.parentElement);const img=page.querySelector('.rp-ex-payment-wide img');if(!img?.complete||!img.naturalWidth)throw Error('ไม่สามารถโหลดภาพโปรโมชั่นเดิม');const canvas=await renderReportPageToCanvas(page);const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});pdf.addImage(canvas.toDataURL('image/png'),'PNG',0,0,210,297,undefined,'FAST');await savePdfCrossDevice(pdf,'royal-partner-term-QA-'+Date.now()+'.pdf');}catch(e){alert(e.message||'สร้าง PDF ไม่สำเร็จ');}finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent=old;}
 }
 
-function showReportPreview(key,snapshot){
+function showReportPreview(key){
+  const snapshot = arguments[1];
   const host = document.getElementById('report-preview-host');
 
   try{
