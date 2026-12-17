@@ -9392,13 +9392,18 @@ body > .rp-sales-shell .plus-ledger table thead th *{
 :is(#term-qa-report-page-1,#term-qa-rider-page-2,.term-web-rider-summary) :is(.pl20-rider-name-tag,.pl20-premium-tag){font-size:12px!important}
 #term-qa-rider-page-2>.ex-report-inner{width:100%!important;max-width:100%!important;padding:14px 24px!important;box-sizing:border-box}
 #term-qa-rider-page-2 .rp-info-box{font-size:14px!important;line-height:1.6;padding:12px!important}
+#term-qa-rider-page-2 .rp-ex-section3-layout{width:100%!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important}
+#term-qa-rider-page-2 .rp-ex-payment-wide{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;margin:5px 0 0!important;padding:3px!important;box-sizing:border-box!important;overflow:hidden!important}
+#term-qa-rider-page-2 .rp-ex-payment-wide img{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:120px!important;object-fit:contain!important;object-position:center!important;margin:0 auto!important}
+#term-qa-rider-page-2 .rp-section{margin:8px 0!important;width:100%!important;box-sizing:border-box}
+#term-qa-rider-page-2 .rp-red-remark{margin:5px 0!important}
 .term-qa-premium-boxes{display:flex!important;gap:10px!important;align-items:stretch}
 #term-qa-report-page-1 .term-qa-premium-boxes .ex-summary-box,.term-web-premium-boxes .ex-summary-box{flex:1 1 0!important;min-width:0!important}
 .term-qa-premium-boxes .ex-summary-box:nth-child(1){background:#fff0d5!important;color:#142a47!important}
 .term-qa-premium-boxes .ex-summary-box:nth-child(2){background:#e3f2e9!important;color:#142a47!important}
-.term-qa-premium-boxes .rp-first-year-premium{background:#142a47!important;border:1px solid #b89756!important}
-.term-qa-premium-boxes .rp-first-year-premium .l{color:#fff!important;-webkit-text-fill-color:#fff!important}
-.term-qa-premium-boxes .rp-first-year-premium .v{color:#f1d18b!important;-webkit-text-fill-color:#f1d18b!important;font-weight:900!important}
+#app .term-web-premium-boxes .rp-first-year-premium,#term-qa-report-page-1 .term-qa-premium-boxes .rp-first-year-premium{background:#08182C!important;background-image:none!important;border:2px solid #B8985A!important;color:#FFFFFF!important;opacity:1!important}
+#app .term-web-premium-boxes .rp-first-year-premium .l,#term-qa-report-page-1 .term-qa-premium-boxes .rp-first-year-premium .l{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;opacity:1!important}
+#app .term-web-premium-boxes .rp-first-year-premium .v,#term-qa-report-page-1 .term-qa-premium-boxes .rp-first-year-premium .v{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-weight:900!important;opacity:1!important}
 .term-web-premium-boxes .ex-summary-box{padding:14px!important;border-radius:8px}
 .term-web-premium-boxes .v{font-size:clamp(16px,2vw,24px)!important}
 @media(max-width:600px){.term-web-premium-boxes{flex-wrap:wrap}.term-web-premium-boxes .ex-summary-box{flex:1 1 45%!important}.term-web-premium-boxes .rp-first-year-premium{flex:1 1 100%!important}}
@@ -16737,10 +16742,14 @@ function termQaPremiumBoxes(d,rows,errors=[]){
  const box=(label,value,cls='')=>'<div class="ex-summary-box '+cls+'"><div class="l">'+label+'</div><div class="v">'+value+'</div></div>';
  return full?box('เบี้ยสัญญาหลัก / ปี',m(d.annualPremium)+' บาท')+box('เบี้ยสัญญาเพิ่มเติมรวม (ทดลอง)',errors.length?'รอตรวจข้อมูล':m(total)+' บาท')+box('เบี้ยรวมปีแรก (ทดลอง)',errors.length?'รอตรวจข้อมูล':m(d.annualPremium+total)+' บาท','rp-first-year-premium'):box('เบี้ยสุทธิ / ปี',m(d.annualPremium)+' บาท')+box('ความคุ้มครองชีวิต',m(d.sumAssured)+' บาท','em');
 }
+function buildTermQaConditions(t,withRiders=false){
+ const esc=escapeResourceHtml;
+ return '<div class="rp-section rp-ex-section3"><div class="rp-section-title">2 รายละเอียดและเงื่อนไขเพิ่มเติม</div><div class="rp-ex-section3-layout" style="display:block"><div class="rp-info-box"><div class="head">ระยะเวลาความคุ้มครอง</div>ชำระเบี้ย '+t+' ปี และคุ้มครองชีวิต '+t+' ปี • ไม่มีเงินปันผล<br>รายละเอียดเป็นไปตามเงื่อนไขกรมธรรม์</div></div><div class="rp-red-remark rp-red-remark-before-payment">Internal QA — ใช้ทดสอบภายในเท่านั้น ไม่ใช่เอกสารเสนอขายหรือสัญญาประกันภัย</div>'+(withRiders?'<div class="rp-red-remark">Internal QA — ใช้สูตร 20PL เดิม ยังไม่ยืนยันสิทธิ์แนบ Term และเงื่อนไขร่วมกัน ห้ามใช้เสนอขาย • เบี้ยปีถัดไปอาจเปลี่ยนแปลง</div>':'')+'<div class="rp-ex-payment-wide"><img src="'+esc(GLOBAL_REPORT_PAYMENT.imagePath)+'" alt="รูปแบบการชำระเงิน 0% 4 เดือน" loading="eager" decoding="sync"></div><div style="text-align:center;font-size:9px;color:#847c69">โปรโมชั่นเป็นไปตามเงื่อนไขและระยะเวลาที่บริษัทกำหนด</div></div>';
+}
 function buildTermRiderQaPage(snapshot){
- const d=snapshot.data,esc=escapeResourceHtml,m=fmt20,rs=snapshot.riders,total=rs.reduce((n,r)=>n+r.premium,0);
+ const d=snapshot.data,rs=snapshot.riders;
 
- return '<section class="ex-report-page" id="term-qa-rider-page-2"><div class="ex-report-inner" style="padding:20px;box-sizing:border-box"><div class="rp-report-head"><div class="rp-report-title">AIA Term '+d.term+' + สัญญาเพิ่มเติม</div></div><div class="rp-section"><div class="rp-section-title">สรุปเบี้ยปีแรก (Internal QA)</div>'+termQaRiderOverview(rs,snapshot.riderContext)+'</div><div class="rp-section"><div class="rp-info-box">เบี้ยหลัก '+m(d.annualPremium)+' บาท<br>เบี้ยเพิ่มเติม '+m(total)+' บาท<br><strong>เบี้ยรวมปีแรก (ทดลอง) '+m(d.annualPremium+total)+' บาท</strong></div></div><div class="rp-red-remark">Internal QA — ใช้สูตร 20PL เดิม ยังไม่ยืนยันสิทธิ์แนบ Term และเงื่อนไขร่วมกัน ห้ามใช้เสนอขาย • เบี้ยปีถัดไปอาจเปลี่ยนแปลง</div><div class="rp-page-number">หน้า 2 / 2 • Report v2.0 QA</div></div></section>';
+ return '<section class="ex-report-page" id="term-qa-rider-page-2"><div class="ex-report-inner" style="padding:20px;box-sizing:border-box"><div class="rp-report-head"><div class="rp-report-title">AIA Term '+d.term+' + สัญญาเพิ่มเติม</div></div><div class="rp-section"><div class="rp-section-title">สรุปเบี้ยปีแรก (Internal QA)</div>'+termQaRiderOverview(rs,snapshot.riderContext)+'</div>'+buildTermQaConditions(d.term,true)+'<div class="rp-page-number">หน้า 2 / 2 • Report v2.0 QA</div></div></section>';
 }
 function buildTermQaBenefitPages(snapshot){
  const context=snapshot.riderContext;
@@ -16789,8 +16798,8 @@ function buildTermQaReport(snapshot){
  const extra=inlineRider?'':riderPage;
  const benefitPages=buildTermQaBenefitPages(snapshot);
  const totalPages=1+(extra?1:0)+benefitPages.length;
- const numberedBenefits=benefitPages.map((html,i)=>html.replace(/<div class="rp-page-number">[\s\S]*?<\/div>/,'<div class="rp-page-number">หน้า '+(i+2+(extra?1:0))+' / '+totalPages+' • Report V2.1 QA</div>')).join('');
- const numberedExtra=extra.replace('หน้า 2 / 2 • Report v2.0 QA','หน้า 2 / '+totalPages+' • Report V2.1 QA');
+ const numberedBenefits=benefitPages.map((html,i)=>html.replace(/<div class="rp-page-number">[\s\S]*?<\/div>/,'<div class="rp-page-number">หน้า '+(i+2+(extra?1:0))+' / '+totalPages+' • Report V2.3 QA</div>')).join('');
+ const numberedExtra=extra.replace('หน้า 2 / 2 • Report v2.0 QA','หน้า 2 / '+totalPages+' • Report V2.3 QA');
  const years=d.rows.map(r=>'<div style="flex:1;text-align:center;background:#d31346;color:white;padding:4px 0;font-size:10px">'+r.year+'</div>').join('');
  const arrows=d.rows.map(()=>'<div style="flex:1;text-align:center;color:#d31346;font-size:12px">▲</div>').join('');
  const rows=d.rows.map(r=>'<tr><td>'+r.year+'</td><td>'+r.age+'</td><td style="background:#e4eff9;color:#14273f">'+m(r.premium)+'</td><td style="background:#e4f1e7;color:#28684b">'+m(r.coverage)+'</td></tr>').join('');
@@ -16801,14 +16810,14 @@ function buildTermQaReport(snapshot){
  '<div class="ex-summary-row term-qa-premium-boxes" style="display:flex;justify-content:center">'+termQaPremiumBoxes(d,riders)+'</div>'+
  '<div class="term-qa-timeline" style="margin:8px 18px;padding:9px;border:1px solid #d9d2bf;font-size:11px"><b style="color:#d31346">ภาพแสดงผลประโยชน์และความคุ้มครองชีวิต</b><div style="margin-top:6px;background:#9893b0;color:white;text-align:center;padding:8px">ความคุ้มครองชีวิต 100% • '+m(d.sumAssured)+' บาท</div><div style="display:flex;gap:2px;margin-top:4px">'+years+'</div><div style="display:flex;gap:2px">'+arrows+'</div><div style="text-align:center">ชำระเบี้ย '+t+' ปี • คุ้มครอง '+t+' ปี</div></div>'+
  '<div class="rp-section"><div class="rp-section-title">1 ตารางแสดงผลประโยชน์รายปี</div></div><div class="ex-plan-grid-report ex-plan-a-only"><div class="ex-plan-card"><div class="ex-plan-title">AIA Term '+t+' — ชำระเบี้ยเต็มสัญญา</div><div class="ex-plan-card-stack"><table class="ex-mini-table term-qa-table"><thead><tr><th>ปีกรมธรรม์</th><th>อายุ (ต้นปี)</th><th>เบี้ยหลัก</th><th>ชีวิต (บาท)</th></tr></thead><tbody>'+rows+'</tbody></table></div></div></div>'+
- riderDetails+'<div class="rp-section rp-ex-section3"><div class="rp-section-title">2 รายละเอียดและเงื่อนไขเพิ่มเติม</div><div class="rp-ex-section3-layout" style="display:block"><div class="rp-info-box"><div class="head">ระยะเวลาความคุ้มครอง</div>ชำระเบี้ย '+t+' ปี และคุ้มครองชีวิต '+t+' ปี • ไม่มีเงินปันผล<br>รายละเอียดเป็นไปตามเงื่อนไขกรมธรรม์</div></div><div class="rp-red-remark rp-red-remark-before-payment">Internal QA — ใช้ทดสอบภายในเท่านั้น ไม่ใช่เอกสารเสนอขายหรือสัญญาประกันภัย</div><div class="rp-ex-payment-wide"><img src="'+esc(GLOBAL_REPORT_PAYMENT.imagePath)+'" alt="รูปแบบการชำระเงิน 0% 4 เดือน" loading="eager" decoding="sync"></div><div style="text-align:center;font-size:9px;color:#847c69">โปรโมชั่นเป็นไปตามเงื่อนไขและระยะเวลาที่บริษัทกำหนด</div></div><div class="ex-footer-spacer"></div><div class="rp-page-number">หน้า 1 / '+totalPages+' • Report V2.1 QA</div></div></section>'+numberedExtra+numberedBenefits+'</div></div>';
+ riderDetails+(riders.length?'':buildTermQaConditions(t))+'<div class="ex-footer-spacer"></div><div class="rp-page-number">หน้า 1 / '+totalPages+' • Report V2.3 QA</div></div></section>'+numberedExtra+numberedBenefits+'</div></div>';
 }
 async function downloadTermQaPDF(btn){
  if(btn.dataset.busy==='1')return;
  const page=document.querySelector('.rp-preview-pdf-source #term-qa-report-page-1');
  if(!page||!window.jspdf?.jsPDF){alert('ไม่พบรายงานหรือระบบ PDF');return;}
  const old=btn.textContent;btn.dataset.busy='1';btn.disabled=true;btn.textContent='กำลังสร้าง PDF...';
- try{await waitForReportResourceImages(page,2500);if(document.fonts?.ready)await document.fonts.ready;fitReportA4Contents(page.parentElement);const img=page.querySelector('.rp-ex-payment-wide img');if(!img?.complete||!img.naturalWidth)throw Error('ไม่สามารถโหลดภาพโปรโมชั่นเดิม');const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});const pages=[...page.parentElement.querySelectorAll(':scope > .ex-report-page')];for(let i=0;i<pages.length;i++){if(i)pdf.addPage('a4','portrait');const canvas=await renderReportPageToCanvas(pages[i]);pdf.addImage(canvas.toDataURL('image/png'),'PNG',0,0,210,297,undefined,'FAST');}await savePdfCrossDevice(pdf,'royal-partner-term-QA-'+Date.now()+'.pdf');}catch(e){alert(e.message||'สร้าง PDF ไม่สำเร็จ');}finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent=old;}
+ try{await waitForReportResourceImages(page.parentElement,2500);if(document.fonts?.ready)await document.fonts.ready;const img=page.parentElement.querySelector('.rp-ex-payment-wide img');if(img&&!img.complete){await Promise.race([new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});}),new Promise(resolve=>setTimeout(resolve,2500))]);}fitReportA4Contents(page.parentElement);if(!img?.complete||!img.naturalWidth)throw Error('ไม่สามารถโหลดภาพโปรโมชั่นเดิม');const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});const pages=[...page.parentElement.querySelectorAll(':scope > .ex-report-page')];for(let i=0;i<pages.length;i++){if(i)pdf.addPage('a4','portrait');const canvas=await renderReportPageToCanvas(pages[i]);pdf.addImage(canvas.toDataURL('image/png'),'PNG',0,0,210,297,undefined,'FAST');}await savePdfCrossDevice(pdf,'royal-partner-term-QA-'+Date.now()+'.pdf');}catch(e){alert(e.message||'สร้าง PDF ไม่สำเร็จ');}finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent=old;}
 }
 
 function showReportPreview(key){
