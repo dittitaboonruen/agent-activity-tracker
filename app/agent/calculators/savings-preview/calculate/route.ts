@@ -32,7 +32,8 @@ export async function POST(request:Request) {
     const result = calculateSavingsFoundation({plan:input.plan,issueAge:input.issueAge,sumAssured:input.sumAssured,
       annualPremium:premium.annualPremium,ratePer1000:premium.ratePer1000});
     // Saving Sure only: exact brochure example (SU0215450, 21/09/2023, pp.6–7).
-    // Years 11–24 are omitted from the brochure; never interpolate surrender values.
+    // Years 11–24 are omitted from the brochure. Do not invent verified surrender values.
+    // V1.6: a separately labeled experimental death-benefit fit for years 18–24 only.
     // For other sums, only scale the same female entry age and proportional premium.
     // This is an unverified QA estimate, not an official surrender-rate table.
     const proportionalPremium = Math.round((101508 * input.sumAssured / 400000 + Number.EPSILON) * 100) / 100;
@@ -54,9 +55,18 @@ export async function POST(request:Request) {
           ?Math.round((referenceSurrender * input.sumAssured / 400000 + Number.EPSILON) * 100) / 100
           :undefined;
         const screenshotDeath=screenReference && ageStart>=35 && ageStart<=98?screenDeathByAge35[ageStart-35]:undefined;
+        // Empirical QA fit to the existing age-15 reference, calibrated with the age-35
+        // sample at attained ages 52, 53, 55. This is not an AIA actuarial formula.
+        // Normalize to 1,000 sum assured; limit application to matching brochure basis.
+        const fittedRate = sameBrochureBasis && year>=18 && year<=24
+          ? screenDeathByAge35[ageStart-35]/100 + Math.min(361,353+3*(ageStart-52))
+          : undefined;
+        const fittedDeath = typeof fittedRate==="number"
+          ? Math.round((fittedRate * input.sumAssured/1000 + Number.EPSILON)*100)/100
+          : undefined;
         return {year,ageStart,ageEnd,premium,cash,maturity,cumulativePremium,cumulativeCash,
-          deathBenefit:typeof screenshotDeath==="number"?screenshotDeath:typeof surrender==="number"?Math.max(deathBenefitFloor,surrender):null,
-          deathBenefitFloor,deathStatus:typeof screenshotDeath==="number"?"screenReference":typeof surrender==="number"?(reference?"brochureReference":"brochureScaledQA"):"qaFloor"};
+          deathBenefit:typeof screenshotDeath==="number"?screenshotDeath:typeof surrender==="number"?Math.max(deathBenefitFloor,surrender):typeof fittedDeath==="number"?Math.max(deathBenefitFloor,fittedDeath):null,
+          deathBenefitFloor,deathStatus:typeof screenshotDeath==="number"?"screenReference":typeof surrender==="number"?(reference?"brochureReference":"brochureScaledQA"):typeof fittedDeath==="number"?"fittedModelQA":"qaFloor"};
       })});
   } catch(e) {
     const msg = e instanceof Error ? e.message : "";
