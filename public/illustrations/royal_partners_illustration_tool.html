@@ -19224,14 +19224,14 @@ function viewSavingSureQaV1(app){
  const panel=app.querySelector('.panel');panel.querySelector('.rp-selected-badge').textContent='Internal QA';
  const note=document.createElement('div');note.className='ss-qa-warning';note.textContent='อายุรับประกัน 15 วัน–50 ปี • ทุนขั้นต่ำ 100,000 บาท • QA รองรับเฉพาะอายุเต็มปี 1–50 ปี • สัญญาหลักเท่านั้น';panel.appendChild(note);
  const controls=document.createElement('div');controls.className='pl20-rider-wrap';
- const ref=document.createElement('button');ref.type='button';ref.className='tab savings';ref.textContent='โหลดตัวอย่างหญิง 35 ปี / ทุน 400,000';ref.style.marginLeft='0';controls.appendChild(ref);panel.appendChild(controls);
+ const ref=document.createElement('button');ref.type='button';ref.className='tab savings';ref.textContent='โหลดกรณีทดสอบ AIA หญิง 35 ปี / ทุน 100,000';ref.style.marginLeft='0';controls.appendChild(ref);panel.appendChild(controls);
  const status=document.createElement('p');status.setAttribute('role','status');panel.appendChild(status);
  const area=document.createElement('div');area.className='ss-qa-web';panel.appendChild(area);
  const pdf=document.createElement('button');pdf.type='button';pdf.className='btn-export';pdf.textContent='ดูใบสรุปฉบับเต็ม (Internal QA)';pdf.disabled=true;panel.appendChild(pdf);
  function calculate(){
   if(savingsQaRequest){savingsQaRequest.abort();savingsQaRequest=null;}
   pdf.disabled=true;pdf.onclick=null;area.replaceChildren();
-  const age=Number(document.getElementById('in-age').value),sum=parseInsuredAmount(document.getElementById('in-sum').value),gender=state.gender;
+  const age=Number(document.getElementById('in-age').value),sum=parseInsuredAmount(document.getElementById('in-sum').value),gender=document.getElementById('in-gender').value;
   if(!document.getElementById('in-age').value.trim()||!Number.isInteger(age)||age<1||age>50||!validateSumInsured(sum).ok||!Number.isSafeInteger(sum)){status.textContent='กรุณาตรวจสอบอายุ 1–50 ปี และทุนประกันเต็มบาทตามเงื่อนไข QA';return;}
   const controller=new AbortController();savingsQaRequest=controller;status.textContent='กำลังคำนวณ…';
   const timer=setTimeout(async()=>{
@@ -19241,13 +19241,13 @@ function viewSavingSureQaV1(app){
    if(controller.signal.aborted||!panel.isConnected||savingsQaRequest!==controller)return;
    area.innerHTML=savingSureQaSummary(data)+'<div class="ledger-wrap"><h3>ภาพแสดงผลประโยชน์และความคุ้มครองของแบบประกันหลัก</h3>'+savingSureQaHybridChart(data,sum)+'</div><div class="ledger-wrap"><h3>ตารางผลประโยชน์รายปี (Internal QA)</h3><div class="ss-qa-scroll">'+savingSureQaAnnualTable(data.rows)+'</div></div>'+savingSureQaNotes();
    const source=document.createElement('p');source.className='ss-qa-source';source.textContent='แหล่งเบี้ย: '+data.source+' • รอเทียบ iPOS+ • อัตราเบี้ยอ้างอิงตารางชาย–หญิงร่วมกัน • รอตรวจสอบอัตราและผลประโยชน์ทุกกรณี';area.prepend(source);
-   pdf.disabled=false;pdf.onclick=()=>showReportPreview('savingSureQa',{data,age,sum,gender});status.textContent='คำนวณเสร็จ — Internal QA เท่านั้น';
+   pdf.disabled=false;pdf.onclick=()=>showReportPreview('savingSureQa',{data,age,sum,gender});status.textContent='คำนวณเสร็จ — '+gender+' '+age+' ปี • ทุน '+savingSureQaMoney(sum)+' บาท • '+(data.rows.some(r=>r.deathStatus==='brochureScaledQA'||r.deathStatus==='brochureReference')?'ใช้ข้อมูลเวนคืนอ้างอิงในปีที่มีข้อมูล':data.rows.some(r=>r.deathStatus==='screenReference')?'ใช้กรณีตัวอย่างอายุ 15 ปี':'ยังไม่มีข้อมูลเวนคืนสำหรับกรณีนี้')+' • Internal QA เท่านั้น';
   }catch(e){if(!controller.signal.aborted&&panel.isConnected)status.textContent=e.message||'คำนวณไม่สำเร็จ';}
   finally{if(savingsQaRequest===controller)savingsQaRequest=null;}
   },250);
   controller.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
  }
- ref.onclick=()=>{state.age=35;state.sum=400000;state.gender='หญิง';document.getElementById('in-gender').value='หญิง';document.getElementById('in-age').value='35';document.getElementById('in-sum').value='400,000';calculate();};
+ ref.onclick=()=>{state.age=35;state.sum=100000;state.gender='หญิง';document.getElementById('in-gender').value='หญิง';document.getElementById('in-age').value='35';document.getElementById('in-sum').value='100,000';calculate();};
  calculate();
 }
 
