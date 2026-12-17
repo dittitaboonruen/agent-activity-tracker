@@ -40,6 +40,12 @@ export async function POST(request:Request) {
     const sameBrochureBasis = input.issueAge===35 && input.gender==="หญิง" &&
       Number.isSafeInteger(input.sumAssured) && result.annualPremium===proportionalPremium;
     const reference = sameBrochureBasis && input.sumAssured===400000;
+    // Female issue ages 25 and 35 agree at displayed ages 71–98 in the supplied AIA examples.
+    // Reuse the existing female brochure basis by attained age (no additional rate array).
+    // Other issue ages and scaling the age-25 example to different sums remain unverified.
+    const sharedFemale25Basis = input.issueAge===25 && input.gender==="หญิง" &&
+      Number.isSafeInteger(input.sumAssured) &&
+      result.annualPremium===Math.round((19253 * input.sumAssured / 100000 + Number.EPSILON)*100)/100;
     // Male age-35 sample: reuse existing age-15 basis for attained ages 71–98.
     // The earlier difference is an empirical piecewise cubic QA fit, NOT a general AIA actuarial formula.
     // Do not apply outside the verified issue age and proportional premium basis.
@@ -55,7 +61,9 @@ export async function POST(request:Request) {
     return reply({plan:result.plan,annualPremium:result.annualPremium,totalPremium:result.totalPremium,
       totalGuaranteedSurvival:result.totalGuaranteedSurvival,source:premium.source,isSalesReady:false,
       rows:result.rows.map(({year,ageStart,ageEnd,premium,cash,maturity,cumulativePremium,cumulativeCash,deathBenefitFloor})=>{
-        const referenceSurrender=sameBrochureBasis?(year<=10?surrenderEarly[year-1]:year>=25?surrenderLater[year-25]:undefined):undefined;
+        const sharedFemaleAgeRow = sharedFemale25Basis && ageStart>=71 && ageStart<=98;
+        const referenceSurrender=sameBrochureBasis?(year<=10?surrenderEarly[year-1]:year>=25?surrenderLater[year-25]:undefined)
+          :sharedFemaleAgeRow?surrenderLater[ageStart-59]:undefined;
         const surrender=typeof referenceSurrender==="number"
           ?Math.round((referenceSurrender * input.sumAssured / 400000 + Number.EPSILON) * 100) / 100
           :undefined;
@@ -83,7 +91,7 @@ export async function POST(request:Request) {
           : undefined;
         return {year,ageStart,ageEnd,premium,cash,maturity,cumulativePremium,cumulativeCash,
           deathBenefit:typeof screenshotDeath==="number"?screenshotDeath:typeof surrender==="number"?Math.max(deathBenefitFloor,surrender):typeof fittedDeath==="number"?Math.max(deathBenefitFloor,fittedDeath):typeof maleDeath==="number"?Math.max(deathBenefitFloor,maleDeath):null,
-          deathBenefitFloor,deathStatus:typeof screenshotDeath==="number"?"screenReference":typeof surrender==="number"?(reference?"brochureReference":"brochureScaledQA"):typeof fittedDeath==="number"?"fittedModelQA":typeof maleDeath==="number"?(ageStart>=71?"sharedMaleBasisQA":"fittedModelQA"):"qaFloor"};
+          deathBenefitFloor,deathStatus:typeof screenshotDeath==="number"?"screenReference":typeof surrender==="number"?(sharedFemaleAgeRow?"sharedFemaleBasisQA":reference?"brochureReference":"brochureScaledQA"):typeof fittedDeath==="number"?"fittedModelQA":typeof maleDeath==="number"?(ageStart>=71?"sharedMaleBasisQA":"fittedModelQA"):"qaFloor"};
       })});
   } catch(e) {
     const msg = e instanceof Error ? e.message : "";
