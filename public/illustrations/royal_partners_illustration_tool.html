@@ -9391,6 +9391,25 @@ body > .rp-sales-shell .plus-ledger table thead th *{
 .ss-qa-report-page .ss-qa-annual{font-size:11px}
 .ss-qa-report-page .ss-qa-annual td{padding:6px 3px}
 
+.ss-qa-chart{border:1px solid #d9d2bf;background:#fffdf8;padding:8px;border-radius:5px;box-sizing:border-box}
+.ss-qa-chart svg{display:block;width:100%;height:auto;margin-top:7px}
+.ss-qa-life{background:#142a47;color:#fff;text-align:center;padding:6px;font-size:11px;font-weight:700}
+.ss-qa-payyears{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin-top:4px}
+.ss-qa-payyears span{background:#b8985a;color:#142a47;padding:4px;text-align:center;font-size:11px;font-weight:700}
+.ss-qa-paylabel{text-align:center;font-size:10px;color:#655e50;padding:3px}
+.ss-qa-steps{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;margin-top:4px}
+.ss-qa-steps div{background:#e3f2e9;border:1px solid #c9dbce;color:#164d36;padding:4px 1px;text-align:center;line-height:1.3;min-width:0}
+.ss-qa-steps b,.ss-qa-steps span{display:block;font-size:9px;overflow-wrap:anywhere}
+.ss-qa-steps strong{display:block;font-size:14px}
+.ss-qa-steps .ss-qa-end{background:#142a47;color:#fff}
+.ss-qa-legend{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:10px;color:#142a47}
+.ss-qa-legend span:nth-child(1){color:#8b681f}.ss-qa-legend span:nth-child(2){color:#247554}.ss-qa-legend span:nth-child(3){color:#805d91}
+.ss-qa-floor{color:#805d91!important}.ss-qa-ref{color:#142a47;font-weight:700}
+.ss-qa-annual th:nth-child(3){width:30%}.ss-qa-annual th:nth-child(1),.ss-qa-annual th:nth-child(2){width:12%}
+.ss-qa-report-page .ss-qa-chart svg{max-height:190px}.ss-qa-report-page .ss-qa-cards{gap:5px;margin:0}.ss-qa-report-page .ss-qa-card{padding:6px 9px}.ss-qa-report-page .ss-qa-card strong{font-size:17px}
+@media(max-width:600px){.ss-qa-web .ss-qa-steps{grid-template-columns:repeat(3,minmax(0,1fr))}.ss-qa-web .ss-qa-chart svg{min-width:580px}.ss-qa-web .ss-qa-chart{overflow-x:auto}}
+
+
 :is(#term-qa-report-page-1,#term-qa-rider-page-2,.term-web-rider-summary) .pl20-rider-heading{padding:6px 9px;background:#f4ecda;color:#142a47;font-size:9px;font-weight:800}
 :is(#term-qa-report-page-1,#term-qa-rider-page-2,.term-web-rider-summary) .pl20-rider-overview-table{width:100%;border-collapse:collapse;font-size:8px;line-height:1.25;table-layout:fixed}
 :is(#term-qa-report-page-1,#term-qa-rider-page-2,.term-web-rider-summary) .pl20-rider-overview-table th{background:#142a47;color:#fff;-webkit-text-fill-color:#fff;font-size:8px;font-weight:800;padding:5px;text-align:left}
@@ -19119,7 +19138,7 @@ function viewSavingsQa(app,plan){
 }
 
 
-/* Saving Sure V1 — isolated QA presentation, existing server calculation only */
+/* Saving Sure V1.1 — hybrid benefit chart, server snapshot and explicit QA death floor */
 function savingSureQaMoney(v){return v===null||v===undefined?'—':fmt20(v);}
 function savingSureQaGroups(data){
  const groups=[];
@@ -19140,21 +19159,44 @@ function savingSureQaCashTable(data,sum){
  const m=savingSureQaMoney;
  return '<table class="ss-qa-table"><thead><tr><th>ช่วงอายุสิ้นปี (จำลอง)</th><th>% ของทุน / ปี</th><th>เงินคืน / ปี</th><th>เงินคืนรวมช่วง</th></tr></thead><tbody>'+savingSureQaGroups(data).map(g=>'<tr><td>'+g.start+'–'+g.end+' ปี</td><td>'+fmt20(g.amount/sum*100)+'%</td><td>'+m(g.amount)+'</td><td>'+m(g.total)+'</td></tr>').join('')+'<tr class="ss-qa-maturity"><td>99 ปี (จำลอง)</td><td>100%</td><td>'+m(data.rows.at(-1).maturity)+'</td><td>'+m(data.rows.at(-1).maturity)+'</td></tr></tbody></table>';
 }
+function savingSureQaHybridChart(data,sum){
+ const m=savingSureQaMoney,rows=data.rows,groups=savingSureQaGroups(data);
+ const w=900,h=224,left=65,right=20,top=18,bottom=42,plotW=w-left-right,plotH=h-top-bottom;
+ const max=Math.max(sum,...rows.map(r=>Math.max(r.deathBenefit??r.deathBenefitFloor??0,r.premium,r.cash+r.maturity)));
+ const cap=Math.ceil(max/Math.pow(10,Math.floor(Math.log10(max)))/0.5)*0.5*Math.pow(10,Math.floor(Math.log10(max)));
+ const x=i=>left+(i+.5)*plotW/rows.length,y=v=>top+plotH*(1-v/cap),barW=Math.max(1,plotW/rows.length*.34);
+ const svg=[];
+ const line=(x1,y1,x2,y2,stroke,extra='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+stroke+'" '+extra+'/>';
+ const text=(x,y,t,anchor='middle',color='#142a47',size=12)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+color+'" font-size="'+size+'">'+t+'</text>';
+ for(let i=0;i<=4;i++){const v=cap*i/4;svg.push(line(left,y(v),w-right,y(v),'#dfd8c8'),text(left-5,y(v)+4,fmt20(v).replace(/\.00$/,''),'end','#655e50',10));}
+ rows.forEach((r,i)=>{const p=r.premium,c=r.cash+r.maturity;if(p)svg.push('<rect x="'+(x(i)-barW)+'" y="'+y(p)+'" width="'+barW+'" height="'+(y(0)-y(p))+'" fill="#b8985a"/>');if(c)svg.push('<rect x="'+x(i)+'" y="'+y(c)+'" width="'+barW+'" height="'+(y(0)-y(c))+'" fill="#247554"/>');});
+ const floor=rows.map((r,i)=>x(i)+','+y(r.deathBenefitFloor??sum)).join(' ');
+ svg.push('<polyline points="'+floor+'" fill="none" stroke="#805d91" stroke-width="1.8" stroke-dasharray="5 4"/>');
+ let segment=[];
+ function flush(){if(segment.length>1)svg.push('<polyline points="'+segment.join(' ')+'" fill="none" stroke="#142a47" stroke-width="2.4"/>');else if(segment.length)svg.push('<circle cx="'+segment[0].split(',')[0]+'" cy="'+segment[0].split(',')[1]+'" r="2.5" fill="#142a47"/>');segment=[];}
+ rows.forEach((r,i)=>{if(r.deathStatus==='brochureReference'&&Number.isFinite(r.deathBenefit))segment.push(x(i)+','+y(r.deathBenefit));else flush();});flush();
+ const ticks=new Set([0,rows.length-1,...rows.map((r,i)=>r.ageEnd%10===0?i:-1).filter(i=>i>=0)]);
+ for(const i of ticks){svg.push(line(x(i),y(0),x(i),y(0)+4,'#8c8373'),text(x(i),y(0)+16,rows[i].ageEnd,'middle','#655e50',10));}
+ svg.push(text(w-right,h-7,'อายุ ณ สิ้นปีกรมธรรม์','end','#655e50',11));
+ const paid=rows.filter(r=>r.premium>0);
+ const timeline='<div class="ss-qa-timeline"><div class="ss-qa-life">ความคุ้มครองชีวิต • ฐานทุน '+m(sum)+' บาท • ผลประโยชน์จริงตามเงื่อนไข</div><div class="ss-qa-payyears">'+paid.map(r=>'<span>'+r.year+'</span>').join('')+'</div><div class="ss-qa-paylabel">ชำระเบี้ย '+paid.length+' ปี • '+m(data.annualPremium)+' บาท/ปี</div><div class="ss-qa-steps">'+groups.map(g=>'<div><b>'+g.start+'–'+g.end+' ปี</b><strong>'+Math.round(g.amount/sum*100)+'%</strong><span>'+m(g.amount)+' / ปี</span></div>').join('')+'<div class="ss-qa-end"><b>99 ปี</b><strong>100%</strong><span>'+m(rows.at(-1).maturity)+'</span></div></div></div>';
+ return '<div class="ss-qa-chart">'+timeline+'<svg viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="กราฟเบี้ยหลัก เงินคืน และผลประโยชน์เสียชีวิตตามข้อมูล QA">'+svg.join('')+'</svg><div class="ss-qa-legend"><span>■ เบี้ยหลัก</span><span>■ เงินคืน / ครบสัญญา</span><span>┄ ฐานขั้นต่ำ QA (ยังไม่รวมเวนคืน)</span><span>━ เสียชีวิตอ้างอิงโบรชัวร์ เฉพาะปีที่มีข้อมูล</span></div></div>';
+}
 function savingSureQaAnnualTable(rows){
  const m=savingSureQaMoney;
- return '<table class="ss-qa-table ss-qa-annual"><thead><tr><th>ปีกรมธรรม์</th><th>อายุสิ้นปี*</th><th>เบี้ยรายปี</th><th>เบี้ยสะสม</th><th>เงินคืนรายปี</th><th>เงินคืนสะสม</th><th>ครบสัญญา</th></tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r.maturity?'ss-qa-maturity':r.cash?'ss-qa-cash':'')+'"><td>'+r.year+'</td><td>'+r.ageEnd+'</td><td>'+m(r.premium)+'</td><td>'+m(r.cumulativePremium)+'</td><td>'+m(r.cash)+'</td><td>'+m(r.cumulativeCash)+'</td><td>'+m(r.maturity)+'</td></tr>').join('')+'</tbody></table>';
+ return '<table class="ss-qa-table ss-qa-annual"><thead><tr><th>ปีกรมธรรม์</th><th>อายุ (ต้นปี)</th><th>ผลประโยชน์กรณีเสียชีวิต*</th><th>เบี้ยหลัก</th><th>เงินคืน**</th></tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r.maturity?'ss-qa-maturity':r.cash?'ss-qa-cash':'')+'"><td>'+r.year+'</td><td>'+r.ageStart+'</td><td class="'+(r.deathStatus==='brochureReference'?'ss-qa-ref':'ss-qa-floor')+'">'+(r.deathStatus==='brochureReference'?m(r.deathBenefit):r.deathBenefitFloor==null?'—':'≥ '+m(r.deathBenefitFloor))+'</td><td>'+m(r.premium)+'</td><td>'+m(r.cash+r.maturity)+'</td></tr>').join('')+'</tbody></table><div class="ss-qa-source">* ≥ หมายถึงฐานขั้นต่ำ QA ยังไม่รวมมูลค่าเวนคืน • ตัวเลขไม่มี ≥ คือข้อมูลอ้างอิงโบรชัวร์เฉพาะกรณีตัวอย่าง • ** เงินคืนรวมเงินครบสัญญาในปีสุดท้าย</div>';
 }
 function savingSureQaNotes(){
- return '<div class="ss-qa-notes"><b>รายละเอียดและเงื่อนไข</b><p>ชำระเบี้ย 10 ปี คุ้มครองถึงอายุ 99 ปี ไม่มีเงินปันผล เงินคืนอ้างอิงช่วงอายุตามเงื่อนไขกรมธรรม์</p><p>กรณีเสียชีวิต บริษัทพิจารณาจ่ายจำนวนที่สูงที่สุดระหว่างทุนประกัน มูลค่าเวนคืน หรือ 105% ของเบี้ยหลักสะสมหักเงินคืนที่จ่ายแล้ว โดยเป็นไปตามกรมธรรม์</p><p>มูลค่าเวนคืนและผลประโยชน์เสียชีวิตรายปี: ยังไม่มีข้อมูลที่ยืนยันครบถ้วน จึงไม่แสดงจำนวนเงิน ไม่รวม Rider ภาษี หรือดอกเบี้ยสะสมในรายงานนี้</p><p>* อายุสิ้นปีเป็นอายุจำลอง ต้องเทียบวันครบรอบและจังหวะการจ่ายกับ iPOS+ ก่อนใช้จริง</p><div class="ss-qa-warning">Internal QA — สำหรับทดสอบเท่านั้น ห้ามใช้เสนอขายหรือใช้ข้อมูลลูกค้าจริง</div></div>';
+ return '<div class="ss-qa-notes"><b>รายละเอียดและเงื่อนไข</b><p>ชำระเบี้ย 10 ปี คุ้มครองถึงอายุ 99 ปี ไม่มีเงินปันผล เงินคืนอ้างอิงช่วงอายุตามเงื่อนไขกรมธรรม์</p><p>กรณีเสียชีวิต บริษัทพิจารณาจ่ายจำนวนที่สูงที่สุดระหว่างทุนประกัน มูลค่าเวนคืน หรือ 105% ของเบี้ยหลักสะสมหักเงินคืนที่จ่ายแล้ว โดยเป็นไปตามกรมธรรม์</p><p>ตัวเลขเสียชีวิตที่อ้างอิงโบรชัวร์ใช้เฉพาะหญิงอายุ 35 ปี ทุน 400,000 บาท ปีกรมธรรม์ 1–10 และ 25–64; ปี 11–24 และกรณีอื่นแสดงฐานขั้นต่ำ QA (≥) ยังไม่รวมมูลค่าเวนคืน ไม่รวม Rider ภาษี หรือดอกเบี้ยสะสม</p><p>ตารางใช้อายุต้นปีเหมือนโบรชัวร์ เงินคืนจ่าย ณ สิ้นปีตามอายุครบจริง กราฟใช้ช่วงอายุสิ้นปีจำลอง • ต้องเทียบ iPOS+ ก่อนใช้จริง</p><div class="ss-qa-warning">Internal QA — สำหรับทดสอบเท่านั้น ห้ามใช้เสนอขายหรือใช้ข้อมูลลูกค้าจริง</div></div>';
 }
 function buildSavingSureQaReport(snapshot){
  if(!savingsQaMode||!snapshot?.data||snapshot.data.plan!=='savingSure'||!snapshot.data.rows?.length)throw Error('ข้อมูล Saving Sure ไม่พร้อม');
  const d=snapshot.data,esc=escapeResourceHtml,m=savingSureQaMoney,pages=[];
  const head='<div class="rp-report-head"><div class="rp-report-title">AIA Saving Sure (Non Par)</div><div class="rp-report-sum"><div class="l">จำนวนเงินเอาประกันภัย</div><div class="v">'+m(snapshot.sum)+' บาท</div></div></div>';
  const meta='<div class="rp-report-meta"><div class="cell"><div class="l">อายุ</div><div class="v">'+snapshot.age+' ปี</div></div><div class="cell"><div class="l">เพศที่เลือก (QA)</div><div class="v">'+esc(snapshot.gender)+'</div></div><div class="cell"><div class="l">ชำระเบี้ย / คุ้มครอง</div><div class="v">10 ปี / ถึง 99 ปี</div></div></div>';
- pages.push(head+meta+savingSureQaSummary(d)+'<div class="rp-section-title">1 เงินคืนรายงวดและเงินครบกำหนดสัญญา</div>'+savingSureQaCashTable(d,snapshot.sum)+savingSureQaNotes()+'<p class="ss-qa-source">แหล่งเบี้ย: '+esc(d.source||'—')+' • รอเทียบ iPOS+</p>');
- for(let i=0;i<d.rows.length;i+=22)pages.push(head+'<div class="rp-section-title">2 ตารางผลประโยชน์รายปี (สัญญาหลัก)</div>'+savingSureQaAnnualTable(d.rows.slice(i,i+22))+'<div class="ss-qa-warning">Internal QA • อายุจำลอง • ไม่แสดงมูลค่าเวนคืนหรือผลประโยชน์เสียชีวิตที่ยังไม่ยืนยัน</div>');
- return '<div class="rp-report"><div class="rp-report-pages">'+pages.map((p,i)=>'<section class="ex-report-page ss-qa-report-page"><div class="ex-report-inner">'+p+'<div class="rp-page-number">หน้า '+(i+1)+' / '+pages.length+' • Saving Sure QA V1.0</div></div></section>').join('')+'</div></div>';
+ pages.push(head+meta+savingSureQaSummary(d)+'<div class="rp-section-title">1 เงินคืนรายงวดและเงินครบกำหนดสัญญา</div>'+savingSureQaHybridChart(d,snapshot.sum)+savingSureQaNotes()+'<p class="ss-qa-source">แหล่งเบี้ย: '+esc(d.source||'—')+' • รอเทียบ iPOS+</p>');
+ for(let i=0;i<d.rows.length;i+=22)pages.push(head+'<div class="rp-section-title">2 ตารางผลประโยชน์รายปี (สัญญาหลัก)</div>'+savingSureQaAnnualTable(d.rows.slice(i,i+22))+'<div class="ss-qa-warning">Internal QA • ≥ คือฐานขั้นต่ำ ไม่ใช่ผลประโยชน์เสียชีวิตฉบับสมบูรณ์</div>');
+ return '<div class="rp-report"><div class="rp-report-pages">'+pages.map((p,i)=>'<section class="ex-report-page ss-qa-report-page"><div class="ex-report-inner">'+p+'<div class="rp-page-number">หน้า '+(i+1)+' / '+pages.length+' • Saving Sure QA V1.1</div></div></section>').join('')+'</div></div>';
 }
 async function downloadSavingSureQaPDF(btn){
  if(btn.dataset.busy==='1')return;
@@ -19165,12 +19207,12 @@ async function downloadSavingSureQaPDF(btn){
 }
 function viewSavingSureQaV1(app){
  if(!savingsQaMode){app.textContent='กำลังพัฒนา';return;}
- app.innerHTML=panelShell('savings','AIA Saving Sure (Non Par)','ชำระเบี้ย 10 ปี • คุ้มครองถึงอายุ 99 ปี • Internal QA V1.0');
+ app.innerHTML=panelShell('savings','AIA Saving Sure (Non Par)','ชำระเบี้ย 10 ปี • คุ้มครองถึงอายุ 99 ปี • Internal QA V1.1');
  const panel=app.querySelector('.panel');panel.querySelector('.rp-selected-badge').textContent='Internal QA';
  const note=document.createElement('div');note.className='ss-qa-warning';note.textContent='อายุรับประกัน 15 วัน–50 ปี • ทุนขั้นต่ำ 100,000 บาท • QA รองรับเฉพาะอายุเต็มปี 1–50 ปี • สัญญาหลักเท่านั้น';panel.appendChild(note);
  const controls=document.createElement('div');controls.className='pl20-rider-wrap';
  const button=document.createElement('button');button.type='button';button.className='btn-export';button.textContent='คำนวณ';controls.appendChild(button);
- const ref=document.createElement('button');ref.type='button';ref.className='tab savings';ref.textContent='โหลดตัวอย่างอายุ 35 ปี / ทุน 400,000';ref.style.marginLeft='8px';controls.appendChild(ref);panel.appendChild(controls);
+ const ref=document.createElement('button');ref.type='button';ref.className='tab savings';ref.textContent='โหลดตัวอย่างหญิง 35 ปี / ทุน 400,000';ref.style.marginLeft='8px';controls.appendChild(ref);panel.appendChild(controls);
  const status=document.createElement('p');status.setAttribute('role','status');panel.appendChild(status);
  const area=document.createElement('div');area.className='ss-qa-web';panel.appendChild(area);
  const pdf=document.createElement('button');pdf.type='button';pdf.className='btn-export';pdf.textContent='ดูใบสรุปฉบับเต็ม (Internal QA)';pdf.disabled=true;panel.appendChild(pdf);
@@ -19181,17 +19223,17 @@ function viewSavingSureQaV1(app){
   if(!document.getElementById('in-age').value.trim()||!Number.isInteger(age)||age<1||age>50||!validateSumInsured(sum).ok||!Number.isSafeInteger(sum)){status.textContent='กรุณาตรวจสอบอายุ 1–50 ปี และทุนประกันเต็มบาทตามเงื่อนไข QA';return;}
   const controller=new AbortController();savingsQaRequest=controller;button.disabled=true;status.textContent='กำลังคำนวณ…';
   try{
-   const response=await fetch('/agent/calculators/savings-preview/calculate',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'same-origin',signal:controller.signal,body:JSON.stringify({plan:'savingSure',issueAge:age,sumAssured:sum})});
+   const response=await fetch('/agent/calculators/savings-preview/calculate',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'same-origin',signal:controller.signal,body:JSON.stringify({plan:'savingSure',issueAge:age,sumAssured:sum,gender})});
    const data=await response.json();if(!response.ok)throw Error(data.error||'คำนวณไม่สำเร็จ');
    if(controller.signal.aborted||!panel.isConnected)return;
-   area.innerHTML=savingSureQaSummary(data)+'<div class="ledger-wrap"><h3>เงินคืนตามช่วงอายุ</h3>'+savingSureQaCashTable(data,sum)+'</div><div class="ledger-wrap"><h3>ตารางผลประโยชน์รายปี (Internal QA)</h3><div class="ss-qa-scroll">'+savingSureQaAnnualTable(data.rows)+'</div></div>'+savingSureQaNotes();
-   const source=document.createElement('p');source.className='ss-qa-source';source.textContent='แหล่งเบี้ย: '+data.source+' • รอเทียบ iPOS+ • ตารางเบี้ย QA ที่มีอยู่ยังไม่ได้แยกเพศ';area.prepend(source);
+   area.innerHTML=savingSureQaSummary(data)+'<div class="ledger-wrap"><h3>ภาพแสดงผลประโยชน์และความคุ้มครองชีวิต</h3>'+savingSureQaHybridChart(data,sum)+'</div><div class="ledger-wrap"><h3>เงินคืนตามช่วงอายุ</h3>'+savingSureQaCashTable(data,sum)+'</div><div class="ledger-wrap"><h3>ตารางผลประโยชน์รายปี (Internal QA)</h3><div class="ss-qa-scroll">'+savingSureQaAnnualTable(data.rows)+'</div></div>'+savingSureQaNotes();
+   const source=document.createElement('p');source.className='ss-qa-source';source.textContent='แหล่งเบี้ย: '+data.source+' • รอเทียบ iPOS+ • อัตราเบี้ยอ้างอิงตารางชาย–หญิงร่วมกัน • รอตรวจสอบอัตราและผลประโยชน์ทุกกรณี';area.prepend(source);
    pdf.disabled=false;pdf.onclick=()=>showReportPreview('savingSureQa',{data,age,sum,gender});status.textContent='คำนวณเสร็จ — Internal QA เท่านั้น';
   }catch(e){if(!controller.signal.aborted&&panel.isConnected)status.textContent=e.message||'คำนวณไม่สำเร็จ';}
   finally{if(savingsQaRequest===controller){savingsQaRequest=null;button.disabled=false;}}
  }
  button.onclick=calculate;
- ref.onclick=()=>{state.age=35;state.sum=400000;document.getElementById('in-age').value='35';document.getElementById('in-sum').value='400,000';calculate();};
+ ref.onclick=()=>{state.age=35;state.sum=400000;state.gender='หญิง';document.getElementById('in-gender').value='หญิง';document.getElementById('in-age').value='35';document.getElementById('in-sum').value='400,000';calculate();};
  status.textContent='กรอกข้อมูลด้านบนแล้วกดคำนวณ หรือโหลดกรณีอ้างอิง';
 }
 
