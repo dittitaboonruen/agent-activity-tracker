@@ -33,7 +33,12 @@ export async function POST(request:Request) {
       annualPremium:premium.annualPremium,ratePer1000:premium.ratePer1000});
     // Saving Sure only: exact brochure example (SU0215450, 21/09/2023, pp.6–7).
     // Years 11–24 are omitted from the brochure; never interpolate surrender values.
-    const reference = input.issueAge===35 && input.sumAssured===400000 && input.gender==="หญิง" && result.annualPremium===101508;
+    // For other sums, only scale the same female entry age and proportional premium.
+    // This is an unverified QA estimate, not an official surrender-rate table.
+    const proportionalPremium = Math.round((101508 * input.sumAssured / 400000 + Number.EPSILON) * 100) / 100;
+    const sameBrochureBasis = input.issueAge===35 && input.gender==="หญิง" &&
+      Number.isSafeInteger(input.sumAssured) && result.annualPremium===proportionalPremium;
+    const reference = sameBrochureBasis && input.sumAssured===400000;
     const surrenderEarly=[6400,72400,184400,286800,409200,502000,596800,694000,793600,895600];
     const surrenderLater=[1242800,1226800,1210800,1194800,1178800,1163600,1140400,1117600,1096000,1074800,1055200,1029600,1006000,984400,964400,946000,921600,898400,877200,857200,839600,815600,793600,772400,753200,735600,712400,690000,668400,648800,630800,607600,585200,563600,542800,520800,489200,448800,390800,400000];
     // Exact supplied AIA QA screenshot: issue age 15, sum 100,000, annual premium 14,607.
@@ -44,11 +49,14 @@ export async function POST(request:Request) {
     return reply({plan:result.plan,annualPremium:result.annualPremium,totalPremium:result.totalPremium,
       totalGuaranteedSurvival:result.totalGuaranteedSurvival,source:premium.source,isSalesReady:false,
       rows:result.rows.map(({year,ageStart,ageEnd,premium,cash,maturity,cumulativePremium,cumulativeCash,deathBenefitFloor})=>{
-        const surrender=reference?(year<=10?surrenderEarly[year-1]:year>=25?surrenderLater[year-25]:undefined):undefined;
+        const referenceSurrender=sameBrochureBasis?(year<=10?surrenderEarly[year-1]:year>=25?surrenderLater[year-25]:undefined):undefined;
+        const surrender=typeof referenceSurrender==="number"
+          ?Math.round((referenceSurrender * input.sumAssured / 400000 + Number.EPSILON) * 100) / 100
+          :undefined;
         const screenshotDeath=screenReference && ageStart>=35 && ageStart<=98?screenDeathByAge35[ageStart-35]:undefined;
         return {year,ageStart,ageEnd,premium,cash,maturity,cumulativePremium,cumulativeCash,
           deathBenefit:typeof screenshotDeath==="number"?screenshotDeath:typeof surrender==="number"?Math.max(deathBenefitFloor,surrender):null,
-          deathBenefitFloor,deathStatus:typeof screenshotDeath==="number"?"screenReference":typeof surrender==="number"?"brochureReference":"qaFloor"};
+          deathBenefitFloor,deathStatus:typeof screenshotDeath==="number"?"screenReference":typeof surrender==="number"?(reference?"brochureReference":"brochureScaledQA"):"qaFloor"};
       })});
   } catch(e) {
     const msg = e instanceof Error ? e.message : "";
