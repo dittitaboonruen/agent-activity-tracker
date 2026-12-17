@@ -60,7 +60,7 @@ export async function POST(request:Request) {
     const screenReference=input.issueAge===15 && input.sumAssured===100000 && result.annualPremium===14607;
     const screenDeathByAge35=[154300,158100,161900,165900,170000,174300,178600,183100,187700,192400,197300,202300,207500,212900,218400,224100,230000,236200,242600,249200,256100,263300,270800,278600,274900,271300,267900,264700,261800,259200,254800,250600,246500,242700,239200,234000,229100,224500,220300,216600,211400,206500,202100,198200,194800,189900,185400,181300,177600,174300,169400,164800,160300,156200,152600,147600,142800,138200,133600,128800,121500,111900,100000,100000];
     return reply({plan:result.plan,annualPremium:result.annualPremium,totalPremium:result.totalPremium,
-      totalGuaranteedSurvival:result.totalGuaranteedSurvival,source:premium.source,isSalesReady:false,deathEngineVersion:"2.0-qa",
+      totalGuaranteedSurvival:result.totalGuaranteedSurvival,source:premium.source,isSalesReady:false,deathEngineVersion:"2.1-qa",
       rows:result.rows.map(({year,ageStart,ageEnd,premium,cash,maturity,cumulativePremium,cumulativeCash,deathBenefitFloor})=>{
         const sharedFemaleAgeRow = sharedFemale25Basis && ageStart>=71 && ageStart<=98;
         const referenceSurrender=sameBrochureBasis?(year<=10?surrenderEarly[year-1]:year>=25?surrenderLater[year-25]:undefined)
