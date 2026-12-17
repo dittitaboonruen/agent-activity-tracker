@@ -157,7 +157,7 @@ export default function CalculatorPdfDelivery({savingsQa = false}: {savingsQa?: 
       <iframe
         ref={frameRef}
         title="เครื่องมือคำนวณและจัดทำใบสรุปประกอบการเสนอขาย"
-        src={savingsQa ? "/illustrations/royal_partners_illustration_tool.html?savingsQA=1&v=saving-sure-1.5-3c09624" : "/illustrations/royal_partners_illustration_tool.html"}
+        src={savingsQa ? "/illustrations/royal_partners_illustration_tool.html?savingsQA=1&v=saving-sure-1.5-94b36f0" : "/illustrations/royal_partners_illustration_tool.html"}
         sandbox="allow-scripts allow-downloads allow-same-origin allow-modals allow-popups allow-popups-to-escape-sandbox"
         referrerPolicy="no-referrer"
         style={{
