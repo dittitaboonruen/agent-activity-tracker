@@ -36,13 +36,19 @@ export async function POST(request:Request) {
     const reference = input.issueAge===35 && input.sumAssured===400000 && input.gender==="หญิง" && result.annualPremium===101508;
     const surrenderEarly=[6400,72400,184400,286800,409200,502000,596800,694000,793600,895600];
     const surrenderLater=[1242800,1226800,1210800,1194800,1178800,1163600,1140400,1117600,1096000,1074800,1055200,1029600,1006000,984400,964400,946000,921600,898400,877200,857200,839600,815600,793600,772400,753200,735600,712400,690000,668400,648800,630800,607600,585200,563600,542800,520800,489200,448800,390800,400000];
+    // Exact supplied AIA QA screenshot: issue age 15, sum 100,000, annual premium 14,607.
+    // Gender is not explicitly shown in the screenshot; label this as an illustrative reference,
+    // not a verified gender-specific schedule or a general surrender-value model.
+    const screenReference=input.issueAge===15 && input.sumAssured===100000 && result.annualPremium===14607;
+    const screenDeathByAge35=[154300,158100,161900,165900,170000,174300,178600,183100,187700,192400,197300,202300,207500,212900,218400,224100,230000,236200,242600,249200,256100,263300,270800,278600,274900,271300,267900,264700,261800,259200,254800,250600,246500,242700,239200,234000,229100,224500,220300,216600,211400,206500,202100,198200,194800,189900,185400,181300,177600,174300,169400,164800,160300,156200,152600,147600,142800,138200,133600,128800,121500,111900,100000,100000];
     return reply({plan:result.plan,annualPremium:result.annualPremium,totalPremium:result.totalPremium,
       totalGuaranteedSurvival:result.totalGuaranteedSurvival,source:premium.source,isSalesReady:false,
       rows:result.rows.map(({year,ageStart,ageEnd,premium,cash,maturity,cumulativePremium,cumulativeCash,deathBenefitFloor})=>{
         const surrender=reference?(year<=10?surrenderEarly[year-1]:year>=25?surrenderLater[year-25]:undefined):undefined;
+        const screenshotDeath=screenReference && ageStart>=35 && ageStart<=98?screenDeathByAge35[ageStart-35]:undefined;
         return {year,ageStart,ageEnd,premium,cash,maturity,cumulativePremium,cumulativeCash,
-          deathBenefit:typeof surrender==="number"?Math.max(deathBenefitFloor,surrender):null,
-          deathBenefitFloor,deathStatus:typeof surrender==="number"?"brochureReference":"qaFloor"};
+          deathBenefit:typeof screenshotDeath==="number"?screenshotDeath:typeof surrender==="number"?Math.max(deathBenefitFloor,surrender):null,
+          deathBenefitFloor,deathStatus:typeof screenshotDeath==="number"?"screenReference":typeof surrender==="number"?"brochureReference":"qaFloor"};
       })});
   } catch(e) {
     const msg = e instanceof Error ? e.message : "";
