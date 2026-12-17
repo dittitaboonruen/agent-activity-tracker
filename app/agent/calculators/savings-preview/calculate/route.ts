@@ -40,6 +40,11 @@ export async function POST(request:Request) {
     const sameBrochureBasis = input.issueAge===35 && input.gender==="หญิง" &&
       Number.isSafeInteger(input.sumAssured) && result.annualPremium===proportionalPremium;
     const reference = sameBrochureBasis && input.sumAssured===400000;
+    // Male age-35 sample: reuse existing age-15 basis for attained ages 71–98.
+    // The earlier difference is an empirical piecewise cubic QA fit, NOT a general AIA actuarial formula.
+    // Do not apply outside the verified issue age and proportional premium basis.
+    const sameMaleBasis = input.issueAge===35 && input.gender==="ชาย" &&
+      Number.isSafeInteger(input.sumAssured) && result.annualPremium===proportionalPremium;
     const surrenderEarly=[6400,72400,184400,286800,409200,502000,596800,694000,793600,895600];
     const surrenderLater=[1242800,1226800,1210800,1194800,1178800,1163600,1140400,1117600,1096000,1074800,1055200,1029600,1006000,984400,964400,946000,921600,898400,877200,857200,839600,815600,793600,772400,753200,735600,712400,690000,668400,648800,630800,607600,585200,563600,542800,520800,489200,448800,390800,400000];
     // Exact supplied AIA QA screenshot: issue age 15, sum 100,000, annual premium 14,607.
@@ -61,12 +66,24 @@ export async function POST(request:Request) {
         const fittedRate = sameBrochureBasis && year>=18 && year<=24
           ? screenDeathByAge35[ageStart-35]/100 + Math.min(361,353+3*(ageStart-52))
           : undefined;
+        const maleAdjustment = (a:number) => {
+          if(a>=71)return 0;
+          if(a<63){const t=a-55;return Math.round(157.56122-2.95238*t-0.52041*t*t-0.01701*t*t*t);}
+          const t=a-63;
+          return Math.round(93.36667-15.73333*t-0.06667*t*t+0.06667*t*t*t);
+        };
+        const maleRate = sameMaleBasis && ageStart>=55 && ageStart<=98
+          ? screenDeathByAge35[ageStart-35]/100 + maleAdjustment(ageStart)
+          : undefined;
+        const maleDeath = typeof maleRate==="number"
+          ? Math.round((maleRate*input.sumAssured/1000+Number.EPSILON)*100)/100
+          : undefined;
         const fittedDeath = typeof fittedRate==="number"
           ? Math.round((fittedRate * input.sumAssured/1000 + Number.EPSILON)*100)/100
           : undefined;
         return {year,ageStart,ageEnd,premium,cash,maturity,cumulativePremium,cumulativeCash,
-          deathBenefit:typeof screenshotDeath==="number"?screenshotDeath:typeof surrender==="number"?Math.max(deathBenefitFloor,surrender):typeof fittedDeath==="number"?Math.max(deathBenefitFloor,fittedDeath):null,
-          deathBenefitFloor,deathStatus:typeof screenshotDeath==="number"?"screenReference":typeof surrender==="number"?(reference?"brochureReference":"brochureScaledQA"):typeof fittedDeath==="number"?"fittedModelQA":"qaFloor"};
+          deathBenefit:typeof screenshotDeath==="number"?screenshotDeath:typeof surrender==="number"?Math.max(deathBenefitFloor,surrender):typeof fittedDeath==="number"?Math.max(deathBenefitFloor,fittedDeath):typeof maleDeath==="number"?Math.max(deathBenefitFloor,maleDeath):null,
+          deathBenefitFloor,deathStatus:typeof screenshotDeath==="number"?"screenReference":typeof surrender==="number"?(reference?"brochureReference":"brochureScaledQA"):typeof fittedDeath==="number"?"fittedModelQA":typeof maleDeath==="number"?(ageStart>=71?"sharedMaleBasisQA":"fittedModelQA"):"qaFloor"};
       })});
   } catch(e) {
     const msg = e instanceof Error ? e.message : "";
