@@ -86,12 +86,30 @@ export async function POST(request:Request) {
         const maleDeath = typeof maleRate==="number"
           ? Math.round((maleRate*input.sumAssured/1000+Number.EPSILON)*100)/100
           : undefined;
+        // V1.9: empirical quartic fit for the female issue-age-25 sample only.
+        // Before first cashback fit normalized benefit; afterwards fit the difference
+        // from the existing female issue-age-35 brochure basis. Rounded to whole
+        // baht per 1,000 sum assured. Calibrated on the supplied sample, not an
+        // independently validated actuarial formula. Never extrapolate to other ages.
+        let female25Rate: number | undefined;
+        if(sharedFemale25Basis && ageStart>=41 && ageStart<=70){
+          if(ageStart<=58){
+            const x=2*(ageStart-41)/17-1;
+            female25Rate=Math.round(2493.40309+x*(522.507022+x*(62.9916771+x*(8.4443216+x*1.2734209))));
+          }else{
+            const x=2*(ageStart-59)/11-1;
+            female25Rate=surrenderLater[ageStart-59]/400-Math.round(37.8292974+x*(-32.0989947+x*(-15.5187703+x*(4.2154521+x*7.1894729))));
+          }
+        }
+        const female25Death = typeof female25Rate==="number"
+          ? Math.round((female25Rate*input.sumAssured/1000+Number.EPSILON)*100)/100
+          : undefined;
         const fittedDeath = typeof fittedRate==="number"
           ? Math.round((fittedRate * input.sumAssured/1000 + Number.EPSILON)*100)/100
           : undefined;
         return {year,ageStart,ageEnd,premium,cash,maturity,cumulativePremium,cumulativeCash,
-          deathBenefit:typeof screenshotDeath==="number"?screenshotDeath:typeof surrender==="number"?Math.max(deathBenefitFloor,surrender):typeof fittedDeath==="number"?Math.max(deathBenefitFloor,fittedDeath):typeof maleDeath==="number"?Math.max(deathBenefitFloor,maleDeath):null,
-          deathBenefitFloor,deathStatus:typeof screenshotDeath==="number"?"screenReference":typeof surrender==="number"?(sharedFemaleAgeRow?"sharedFemaleBasisQA":reference?"brochureReference":"brochureScaledQA"):typeof fittedDeath==="number"?"fittedModelQA":typeof maleDeath==="number"?(ageStart>=71?"sharedMaleBasisQA":"fittedModelQA"):"qaFloor"};
+          deathBenefit:typeof screenshotDeath==="number"?screenshotDeath:typeof surrender==="number"?Math.max(deathBenefitFloor,surrender):typeof fittedDeath==="number"?Math.max(deathBenefitFloor,fittedDeath):typeof maleDeath==="number"?Math.max(deathBenefitFloor,maleDeath):typeof female25Death==="number"?Math.max(deathBenefitFloor,female25Death):null,
+          deathBenefitFloor,deathStatus:typeof screenshotDeath==="number"?"screenReference":typeof surrender==="number"?(sharedFemaleAgeRow?"sharedFemaleBasisQA":reference?"brochureReference":"brochureScaledQA"):typeof fittedDeath==="number"?"fittedModelQA":typeof maleDeath==="number"?(ageStart>=71?"sharedMaleBasisQA":"fittedModelQA"):typeof female25Death==="number"?"fittedModelQA":"qaFloor"};
       })});
   } catch(e) {
     const msg = e instanceof Error ? e.message : "";
