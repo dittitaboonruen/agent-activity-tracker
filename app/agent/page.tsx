@@ -301,6 +301,39 @@ export default function AgentPortalPage() {
           </div>
         </section>
 
+        <section aria-labelledby="night-checkin-title" style={{
+          background: colors.card, border: `1px solid ${colors.gold}`,
+          borderRadius: 20, padding: "24px", marginBottom: 26,
+        }}>
+          <div style={{color: colors.gold, fontSize: 12, fontWeight: 800, letterSpacing: 2}}>
+            RP GROW TOGETHER 2027
+          </div>
+          <h2 id="night-checkin-title" style={{fontSize: 26, margin: "12px 0 8px"}}>
+            {isMorning ? "☀️ วางแผนวันนี้" : "🌙 Night Check-in"}
+          </h2>
+          <p style={{color: colors.muted, lineHeight: 1.7}}>
+            {isMorning ? "เริ่มต้นวันใหม่ แล้วกลับมาบันทึกกิจกรรมเมื่อทำงานเสร็จ" : "ก่อนพักผ่อน มาทบทวนกิจกรรมที่ทำวันนี้ แล้วบันทึกผ่านแบบฟอร์มเดิม"}
+          </p>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(120px,1fr))",gap:10,margin:"18px 0"}}>
+            {[["01","ทบทวนกิจกรรม"],["02","บันทึกผ่านฟอร์ม"],["03","กดส่งให้สำเร็จ"]].map(([n,label])=>(
+              <div key={n} style={{background:colors.softGold,borderRadius:12,padding:12}}>
+                <strong style={{color:colors.gold}}>{n}</strong>
+                <div style={{fontSize:14,marginTop:5}}>{label}</div>
+              </div>
+            ))}
+          </div>
+          <p style={{fontSize:14,color:colors.muted,lineHeight:1.6}}>
+            เริ่มสะสม RP Stars 1 มกราคม 2027 · +5 ดาวต่อวันที่มีบันทึก · โบนัส +10 ดาวทุก 5 วันต่อเนื่อง
+          </p>
+          <a href={ACTIVITY_FORM_URL} target="_blank" rel="noopener noreferrer"
+            style={{display:"block",textAlign:"center",background:colors.gold,color:"#18120A",padding:"14px 16px",borderRadius:12,fontWeight:800,textDecoration:"none"}}>
+            บันทึกกิจกรรมวันนี้ →
+          </a>
+          <p style={{fontSize:12,color:colors.muted,marginBottom:0,lineHeight:1.6}}>
+            ใช้แบบฟอร์ม 1,800 คะแนนเดิม ไม่ต้องกรอกซ้ำ · ระบบนับจากรายการที่ส่งสำเร็จและเชื่อมกับตัวแทนได้ ไม่ใช่จากการกดเปิดฟอร์ม
+          </p>
+        </section>
+
         {/* =========================
             CARDS
         ========================== */}
