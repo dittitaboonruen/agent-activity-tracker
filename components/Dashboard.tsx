@@ -48,6 +48,7 @@ import {
 } from "./ui";
 
 import FilterBar from "./FilterBar";
+import GrowthDashboard from "./GrowthDashboard";
 import ActivitySummary from "./ActivitySummary";
 import AnnualTargetCard from "./AnnualTargetCard";
 import ClosingStatusCard from "./ClosingStatusCard";
@@ -726,6 +727,7 @@ export default function Dashboard({
         <a href="#dashboard-activities">01 กิจกรรมและยอดขาย</a>
         <a href="#dashboard-learning">02 การเรียนและ Quiz</a>
         <a href="#dashboard-goals">03 เป้าหมายรายปีและ PEP</a>
+        <a href="#dashboard-growth">04 Grow Together</a>
       </nav>
 
       <p className="dash-filter-guide">
@@ -1043,6 +1045,18 @@ export default function Dashboard({
             }
           />
         </div>
+      </section>
+
+      <section id="dashboard-growth" className="dash-data-section" aria-labelledby="dashboard-growth-title">
+        <header className="dash-data-section-header">
+          <div className="dash-data-section-heading">
+            <span className="dash-data-section-number" aria-hidden="true">04</span>
+            <h2 id="dashboard-growth-title">Grow Together</h2>
+            <span className="dash-data-source">RP Stars · Daily Check-in</span>
+          </div>
+          <p className="dash-data-section-description">ติดตามความสม่ำเสมอของทีม แยกจากคะแนนและตัวกรองเดิม</p>
+        </header>
+        <GrowthDashboard />
       </section>
 
       <section id="dashboard-agent-performance" className="dash-data-section" aria-labelledby="dashboard-agent-performance-title">
