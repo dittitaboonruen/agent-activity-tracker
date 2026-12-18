@@ -283,8 +283,8 @@ export default function AgentPortalPage() {
               marginBottom: 7,
             }}
           >
-            เริ่มต้นใช้งานได้จาก 4
-            เมนูด้านล่าง
+            บันทึกกิจกรรมผ่าน RP Grow Together
+            และเลือกใช้ 3 เมนูด้านล่าง
           </div>
 
           <div
@@ -294,10 +294,9 @@ export default function AgentPortalPage() {
               lineHeight: 1.6,
             }}
           >
-            ตั้งเป้าหมายประจำปี
-            บันทึกกิจกรรมประจำวัน
-            คำนวณแบบประกัน
-            และเลือกใช้แบบฟอร์มเอกสารจากศูนย์กลาง
+            บันทึกกิจกรรมประจำวันผ่านปุ่มหลักเพียงจุดเดียว
+            พร้อมเครื่องมือคำนวณแบบประกัน แบบฟอร์มเอกสาร
+            และเมนูตั้งเป้าหมายประจำปี (ยังไม่เปิดใช้งาน)
           </div>
         </section>
 
@@ -348,7 +347,7 @@ export default function AgentPortalPage() {
             gap: 18,
           }}
         >
-          {cards.map((card) => {
+          {cards.filter((card) => card.href !== ACTIVITY_FORM_URL).map((card) => {
             /*
              * =========================
              * LOCKED CARD
