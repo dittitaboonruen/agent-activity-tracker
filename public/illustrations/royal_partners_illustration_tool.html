@@ -16786,7 +16786,7 @@ function fiveReport(d){
 }
 function buildTermReport(snapshot){
  const d=snapshot.data,t=d.term,m=fmt20,esc=escapeResourceHtml;
- const totals=[['เบี้ยสุทธิ / ปี',d.annualPremium],['เบี้ยรวม '+t+' ปี',d.totalPremium]].map(([label,value])=>'<div class="ex-summary-box"><div class="l">'+label+'</div><div class="v">'+m(value)+' บาท</div></div>').join('');
+ const totals=[['เบี้ยสุทธิ / ปี',d.annualPremium],['เบี้ยประกันภัยรวมปีแรก',snapshot.model?.totalCurrent??d.annualPremium]].map(([label,value])=>'<div class="ex-summary-box"><div class="l">'+label+'</div><div class="v">'+m(value)+' บาท</div></div>').join('');
  const years=d.rows.map(r=>'<div style="flex:1;text-align:center;background:#d31346;color:white;padding:4px 0;font-size:10px">'+r.year+'</div>').join('');
  const arrows=d.rows.map(()=>'<div style="flex:1;text-align:center;color:#d31346;font-size:12px">▲</div>').join('');
  const rows=d.rows.map(r=>'<tr><td>'+r.year+'</td><td>'+r.age+'</td><td style="background:#e4eff9;color:#14273f">'+m(r.premium)+'</td><td>'+m(r.cumulative)+'</td><td style="background:#e4f1e7;color:#28684b">'+m(r.coverage)+'</td></tr>').join('');
@@ -18981,7 +18981,7 @@ function termReportWithBenefits(snap){
  const report=tpl.content.querySelector('.rp-report-pages');
  report.insertAdjacentHTML('beforeend',pay25RiderBenefitPages(snap.model).join(''));
  report.querySelector('.rp-report-title').textContent+=' + สัญญาเพิ่มเติม';
- report.querySelector('.rp-info-box').textContent='ตารางเฉพาะสัญญาหลัก • เบี้ยรวมปีแรก '+fmt20(snap.model.totalCurrent)+' บาท • รายละเอียดสัญญาเพิ่มเติมหน้าถัดไป';
+ report.querySelector('.rp-info-box').textContent='ตารางเฉพาะสัญญาหลัก • รายละเอียดสัญญาเพิ่มเติมหน้าถัดไป';
  return tpl.innerHTML;
 }
 let termRequest;
