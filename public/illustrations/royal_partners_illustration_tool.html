@@ -9712,10 +9712,13 @@ function calcPay25(age, sum, tax){
   const sumInsured = Math.max(0, Number(sum)||0);
   const taxRate = Math.max(0, Number(tax)||0);
 
-  // Latest source:
-  // annual premium = premium rate per 1,000,000 × SI / 1,000,000
+  // AIA Benefits Plus 2025, Endowment 15/25, item 7.
+  // Apply the qualifying discount to the entire sum, using rates per million.
   const premiumRate = pay25Rate(issueAge);
-  const premium = premiumRate * (sumInsured / 1000000);
+  const discountPerMillion = sumInsured >= 600000 ? 1500 : sumInsured >= 300000 ? 1000 : 0;
+  const gross = premiumRate * sumInsured / 1000000;
+  const discount = discountPerMillion * sumInsured / 1000000;
+  const premium = (premiumRate - discountPerMillion) * sumInsured / 1000000;
 
   const rows = [];
   for(let year=1; year<=25; year++){
@@ -9748,8 +9751,8 @@ function calcPay25(age, sum, tax){
   return {
     premium,
     net:premium,
-    gross:premium,
-    discount:0,
+    gross,
+    discount,
     rows,
     payYears:15,
     coverYears:25,
