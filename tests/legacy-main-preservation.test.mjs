@@ -12,7 +12,10 @@ test('original main plan riders remain supported while Legacy is added',()=>{
 });
 test('plan-specific sum validation does not regress other products',()=>{
   assert.match(html,/const min=state\.tab==='legacy'\?10000000:minSumInsuredForPlan\(\)/);
-  assert.match(html,/const maximum=state\.tab==='legacy'\?1000000000:SUM_INSURED_MAX/);
+  assert.match(html,/const maximum=maxSumForPlan\(state\.tab\)/);
+  assert.match(html,/if\(plan==='legacy'\) return 1000000000;/);
+  assert.match(html,/const SUM_INSURED_MAX = 50000000;/);
+  assert.match(html,/return isPayLifePlusPlan\(plan\)\?PLUS_MAX:SUM_INSURED_MAX;/);
   assert.match(html,/numericValue > maximum/);
 });
 test('the public route bypasses middleware only by exact route match',()=>{
