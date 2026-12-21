@@ -10174,7 +10174,7 @@ const PLUS_MAX = 9999999;
 function isPayLifePlusPlan(plan){return ['paylifeplus','plusHappy','plusSaver'].includes(plan);}
 function plusMin(term){return Number(term)===20 ? 150000 : 300000;}
 function superCareName(sum){return sum>=5000000?'AIA CI SuperCare Prestige':'AIA CI SuperCare';}
-function maxSumForPlan(plan){
+function maxSumForPlan(plan){ if(plan==='pay5Foundation')return 1000000;
   if(plan==='legacy') return 1000000000;
   if(plan==='cisupercare') return SUPERCARE_MAX;
   return isPayLifePlusPlan(plan)?PLUS_MAX:SUM_INSURED_MAX;
@@ -10237,7 +10237,7 @@ const state = { age:35, gender:'ชาย', sum:1000000, tax:0.1, tab:'paylife20
   annuityfix: { annualPension:200000, income:1000000, frequency:'รายปี' },
   annuitysure: { payPlan:'ชำระเบี้ยฯ จนถึงอายุ 60 ปี' },
   legacy: { term:10, savedSum:null, tableView:'A' },
-  termFoundation: { term:10 },
+  pay5Foundation:{interest:1.25}, termFoundation: { term:10 },
   standardSavedSum:1000000
 };
 
@@ -10251,7 +10251,7 @@ const TABS = [
   {id:'termFoundation', label:'AIA Term 5/10/15/20', group:'life'},
   {id:'excellent', label:'Excellent', group:'savings'},
   {id:'pay25', label:'15 Pay 25', group:'savings'},
-  {id:'pay5Foundation', label:'5 Pay 10 · กำลังพัฒนา', group:'savings', comingSoon:true},
+  {id:'pay5Foundation', label:'AIA 5Pay10', group:'savings'},
   {id:'ciprocare', label:'CI Pro Care', group:'ci'},
   {id:'cisupercare', label:'CI SuperCare', group:'ci'},
   {id:'annuityfix', label:'Annuity Fix', group:'retirement'},
@@ -16677,6 +16677,81 @@ function closeReportPreview(){
   document.getElementById('report-preview-host').innerHTML = '';
 }
 
+function calcFive(age,si,tax,interest){
+ if(!Number.isInteger(age)||age<16||age>60||!Number.isFinite(si)||si<20000||si>1000000||!Number.isFinite(interest)||interest<0)return null;
+ const prem=(age>=56?900:age>=41?880:870)*si/1000;
+ let acc=0;
+ const rows=Array.from({length:10},(_,i)=>{
+   const k=i+1, pay=k>=2&&k<=9?.04*si:0;
+   acc=acc*(1+interest/100)+pay;
+   return {k,age:age+i,death:si*Math.min(k,5),adb:Math.min(1000000,si*Math.max(1,6-k)),prem:k<=5?prem:0,out:k===10?4.68*si:pay,acc};
+ });
+ if(!Number.isFinite(acc))return null;
+ return {age,si,tax,interest,prem,rows,total:prem*5,relief:Math.min(prem,100000)*tax,accTotal:acc+4.68*si};
+}
+function fiveChart(d){
+ const money=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
+ const pct=n=>money(n/d.si*100)+'%';
+ const row=(label,html)=>`<div style="display:flex;align-items:center;margin:3px 0"><div style="width:22%;line-height:1.35">${label}</div><div style="display:flex;flex:1;text-align:center;align-items:end">${html}</div></div>`;
+ const cells=fn=>d.rows.map(r=>'<div style="width:10%">'+fn(r)+'</div>').join('');
+ const bars=d.rows.slice(0,5).map(r=>{
+   const block=(n,color)=>`<div style="background:${color};color:white;border-radius:5px;margin:2px;height:${Math.max(21,n/d.si*20)}px;line-height:${Math.max(21,n/d.si*20)}px;font-weight:700">${pct(n)}</div>`;
+   return `<div style="width:${r.k===5?60:10}%">${block(r.adb,'#947036')}${block(r.death,'#183550')}</div>`;
+ }).join('');
+ return `<div style="padding:10px;background:#fffaf1;border:1px solid #e5d8bc;border-radius:12px;color:#172d43;font-size:12px;line-height:1.5">
+ <b>ความคุ้มครองและเงินคืน • ทุน ${money(d.si)} บาท</b>
+ ${row('<b style="color:#947036">■ อุบัติเหตุเพิ่มเติม</b><br><br><b>■ คุ้มครองชีวิต</b>',bars)}
+ ${row('ปีกรมธรรม์',cells(r=>'<div style="background:#77728f;color:white;padding:3px 0">'+r.k+'</div>'))}
+ ${row('ชำระเบี้ย 5 ปี',cells(r=>r.prem?'<b style="color:#be1642">▲</b>':''))}
+ ${row('เงินคืนรวม 500%',cells(r=>r.out?'<b style="color:#be1642;border:1px solid #be1642;border-radius:5px;padding:0 4px">'+pct(r.out)+'</b>':''))}
+ <div style="margin-top:7px">อุบัติเหตุเพิ่มเติมสูงสุด 1,000,000 บาทต่อราย • แสดง % ของทุนหลังจำกัดวงเงิน</div>
+ <b>ปี 2–9 รับปีละ ${money(d.rows[1].out)} บาท × 8 ครั้ง + ปี 10 รับ ${money(d.rows[9].out)} บาท = ${money(5*d.si)} บาท</b></div>`;
+}
+function fiveTable(d){
+ const cell='style="padding:6px 3px;text-align:center;border-bottom:1px solid #e1e3e6;white-space:nowrap"';
+ return `<table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums"><thead style="background:#142d47;color:white"><tr>${['ปี','อายุต้นปี','เบี้ยที่ชำระ','คุ้มครองชีวิต','อุบัติเหตุเพิ่ม','เงินคืน / ครบสัญญา','เงินคืนสะสม¹'].map(x=>'<th '+cell+'>'+x+'</th>').join('')}</tr></thead><tbody>${d.rows.map(r=>'<tr style="background:'+(r.k%2?'#fff':'#fcf8ee')+'">'+[r.k,r.age,...[r.prem,r.death,r.adb,r.out,r.acc].map(x=>fmt20(x))].map(x=>'<td '+cell+'>'+x+'</td>').join('')+'</tr>').join('')}</tbody></table>
+ <div style="font-size:12px;line-height:1.6;margin:7px 0">¹ เงินคืนสะสมที่ดอกเบี้ยสมมติ ${d.interest}% ต่อปี ยังไม่รวมเงินครบสัญญา • หน่วยเป็นบาท<br>มูลค่าเวนคืนและมูลค่าใช้เงินสำเร็จ ณ สิ้นปี 1–10 ยังไม่มีข้อมูล</div>`;
+}
+function fiveStats(d){
+ return [['เบี้ยรายปี',d.prem],['เบี้ยรวม 5 ปี',d.total],['เงินคืน 8 งวด (32%)',.32*d.si],['ครบสัญญา (468%)',4.68*d.si],['เงินคืนรวม (500%)',5*d.si],['รวมเมื่อสะสมที่ '+d.interest+'%',d.accTotal],['ภาษีที่ประหยัดโดยประมาณ / ปี (ปี 1–5) • ฐาน '+Math.round(d.tax*100)+'%',d.relief]];
+}
+function viewFive(app){
+ app.innerHTML=panelShell('savings','AIA 5Pay10 (Non Par)','ชำระเบี้ย 5 ปี • คุ้มครอง 10 ปี • อายุ 16–60 ปี • ทุน 20,000–1,000,000 บาท');
+ const panel=app.querySelector('.panel');
+ panel.querySelector('.rp-selected-badge').textContent='สะสมทรัพย์';
+ panel.insertAdjacentHTML('beforeend',`<label style="display:block;margin:16px">ดอกเบี้ยสมมติเมื่อสะสมเงินคืน (% ต่อปี) <input type="number" min="0" step="0.25" value="${state.pay5Foundation.interest}" style="max-width:115px;padding:8px;border:1px solid #cfb378;border-radius:8px;font:inherit"></label>`);
+ const field=panel.querySelector('input');
+ function refresh(){
+   while(field.parentElement.nextElementSibling)field.parentElement.nextElementSibling.remove();
+   const age=Number(document.getElementById('in-age').value),si=parseInsuredAmount(document.getElementById('in-sum').value);
+   const d=calcFive(age,si,state.tax,field.valueAsNumber);
+   if(!d){
+     panel.insertAdjacentHTML('beforeend','<p role="alert" style="margin:16px;color:#a21836">กรุณาตรวจสอบอายุ 16–60 ปี ทุน 20,000–1,000,000 บาท และดอกเบี้ยตั้งแต่ 0% ขึ้นไป</p>');return;
+   }
+   state.pay5Foundation.interest=d.interest;
+   const stats=fiveStats(d);
+   fillSummary(app,[0,1,5,4].map(i=>({lbl:stats[i][0],val:fmt20(stats[i][1])})));
+   panel.insertAdjacentHTML('beforeend',`<div class="ledger-wrap"><div style="overflow:auto"><div style="min-width:690px">${fiveChart(d)}</div></div>
+   <p>เงินคืน 8 งวด ${fmt20(.32*si)} บาท • ${stats[6][0]} เท่ากับ ${fmt20(d.relief)} บาท</p>
+   <h3>ผลประโยชน์รายปี</h3><div style="overflow:auto"><div style="min-width:710px">${fiveTable(d)}</div></div></div>
+   <div class="export-row"><button type="button" class="btn-export">ดูใบสรุปและดาวน์โหลด PDF</button></div>`);
+   panel.querySelector('.btn-export').onclick=()=>showReportPreview('pay5Foundation',{...d,gender:state.gender,name:[state.customer.firstName,state.customer.lastName].filter(Boolean).join(' ')});
+ }
+ field.oninput=refresh;refresh();
+}
+function fiveReport(d){
+ const stats=fiveStats(d);
+ return `<div class="rp-report"><div class="rp-report-pages"><section class="ex-report-page" id="five-page" style="width:794px;height:1123px;padding:22px 26px;box-sizing:border-box;background:white;color:#142d47;font-size:13px;line-height:1.5">
+ <div style="background:#142d47;color:white;padding:13px 16px;border-bottom:4px solid #c19b51"><b style="font-size:21px">AIA 5Pay10 (Non Par)</b>　 ชำระเบี้ย 5 ปี • คุ้มครอง 10 ปี</div>
+ <div style="padding:10px 0;overflow-wrap:anywhere">${escapeResourceHtml(d.name||'ลูกค้า')}　${escapeResourceHtml(d.gender)} • อายุ ${d.age} ปี　 ทุนประกัน ${fmt20(d.si)} บาท</div>
+ <div style="display:flex;margin-bottom:10px">${[0,1,5,4].map((i,j)=>'<div style="flex:1;padding:10px;background:'+['#fff1d5','#e9f4ed','#e7f1fb','#fbe8ee'][j]+'">'+stats[i][0]+'<br><b style="font-size:16px">'+fmt20(stats[i][1])+'</b></div>').join('')}</div>
+ ${fiveChart(d)}
+ <div style="padding:9px 0">${stats[6][0]} เท่ากับ ${fmt20(d.relief)} บาท</div>
+ ${fiveTable(d)}
+ <div class="rp-red-remark rp-red-remark-before-payment">หมายเหตุ: ใช้สำหรับประกอบการเรียนการสอนเท่านั้น ไม่ใช่เอกสารเสนอขายหรือสัญญาประกันภัย</div>
+ <img style="display:block;width:470px;max-width:100%;height:auto;margin:10px auto" src="${escapeResourceHtml(GLOBAL_REPORT_PAYMENT.imagePath)}" alt="AIA ผ่อน 0% นาน 4 เดือน">
+ <div style="text-align:right;color:#866532;font-size:11px">ROYAL PARTNER • หน้า 1 / 1</div></section></div></div>`;
+}
 function buildTermReport(snapshot){
  const d=snapshot.data,t=d.term,m=fmt20,esc=escapeResourceHtml;
  const totals=[['เบี้ยสุทธิ / ปี',d.annualPremium],['เบี้ยรวม '+t+' ปี',d.totalPremium]].map(([label,value])=>'<div class="ex-summary-box"><div class="l">'+label+'</div><div class="v">'+m(value)+' บาท</div></div>').join('');
@@ -16694,8 +16769,8 @@ function buildTermReport(snapshot){
  '<div class="rp-red-remark rp-red-remark-before-payment">หมายเหตุ: ใช้สำหรับประกอบการเรียนการสอนเท่านั้น ไม่ใช่เอกสารเสนอขายหรือสัญญาประกันภัย</div>'+
  '<div style="margin:0 18px;border:1px solid #d9d2bf;padding:2px"><img src="'+esc(GLOBAL_REPORT_PAYMENT.imagePath)+'" alt="AIA ผ่อน 0% นาน 4 เดือน" style="display:block;width:100%;height:90px;object-fit:contain" loading="eager" decoding="sync"></div><div class="rp-page-number">ROYAL PARTNER • หน้า 1 / 1</div></div></section></div></div>';
 }
-async function downloadTermPDF(btn){
- const page=document.querySelector('.rp-preview-pdf-source #term-qa-report-page-1');
+async function downloadTermPDF(btn,five=false){
+ const page=document.querySelector(five?'.rp-preview-pdf-source #five-page':'.rp-preview-pdf-source #term-qa-report-page-1');
  if(!page||!window.jspdf?.jsPDF){alert('ไม่พบรายงานหรือระบบ PDF');return;}
  const old=btn.textContent;btn.disabled=true;btn.textContent='กำลังสร้าง PDF…';
  try{
@@ -16704,7 +16779,7 @@ async function downloadTermPDF(btn){
   const canvas=await renderReportPageToCanvas(page);
   const pdf=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
   pdf.addImage(canvas.toDataURL('image/png'),'PNG',0,0,210,297,undefined,'FAST');
-  await savePdfCrossDevice(pdf,'royal-partner-term-'+Date.now()+'.pdf');
+  await savePdfCrossDevice(pdf,(five?'royal-partner-5pay10-':'royal-partner-term-')+Date.now()+'.pdf');
  }catch(e){alert('สร้าง PDF ไม่สำเร็จ กรุณาลองอีกครั้ง');}
  finally{btn.disabled=false;btn.textContent=old;}
 }
@@ -16716,7 +16791,7 @@ function showReportPreview(key){
   try{
     let reportHTML = '';
 
-    if(key==='termFoundation'){reportHTML=buildTermReport(termSnapshot);}else if(key==='ciprocare'){
+    if(key==='pay5Foundation'){reportHTML=fiveReport(termSnapshot);}else if(key==='termFoundation'){reportHTML=buildTermReport(termSnapshot);}else if(key==='ciprocare'){
       const data = buildCIProCareReportData();
       const validation = validateCIProCareReportData(data);
 
@@ -16804,11 +16879,11 @@ function showReportPreview(key){
       <div class="rp-preview-overlay" role="dialog" aria-modal="true" aria-label="ตัวอย่างใบสรุป">
         <div class="rp-preview-dialog">
           <div class="rp-preview-toolbar">
-            <strong>${key==='termFoundation'?'AIA Term — ใบสรุปสัญญาหลัก':key==='ciprocare'?'CI ProCare — ใบสรุป A4 1 หน้า':key==='cisupercare'?superCareName(state.sum)+' — ใบสรุป A4 1 หน้า':key==='excellent'?(state.excellent.mode==='full'?'Excellent + สัญญาเพิ่มเติม — A4':'Excellent — ใบสรุป A4 1 หน้า'):key==='legacy'?'Legacy Prestige Plus — ใบสรุป A4':key==='pay25'?(state.pay25.mode==='full'?'15 Pay 25 + สัญญาเพิ่มเติม — A4':'15 Pay 25 — ใบสรุป A4 1 หน้า'):key==='plusHappy'?'20Pay Life Plus + Health Happy — A4':key==='plusSaver'?'20Pay Life Plus + Health Saver — A4':key==='paylifeplus'?(state.paylifeplus.mode==='full'?'20Pay Life Plus + สัญญาเพิ่มเติม — A4':'20Pay Life Plus — ใบสรุป A4'):key==='paylife20'?'20PL + เลือกความคุ้มครองเอง — ใบสรุป A4 1 หน้า':key==='pay20happy'?'20PL + Health Happy — ใบสรุป A4':key==='pay20saver'?'20PL + Health Saver — ใบสรุป A4':key==='annuityfix'?'Annuity Fix — ตารางรายปี A4':key==='annuitysure'?'Annuity Sure — ตารางรายปี A4':'ตัวอย่างใบสรุปก่อนบันทึก'}</strong>
-            <span class="rp-preview-status">${key==='termFoundation'?'เบี้ยประมาณการ':key==='ciprocare'?'Report v'+CI_PROCARE_REPORT_VERSION:key==='cisupercare'?'Report v'+CI_SUPERCARE_REPORT_VERSION:key==='excellent'?'Report v'+EXCELLENT_REPORT_VERSION:key==='legacy'?'Report v'+LEGACY_REPORT_VERSION:key==='pay25'?'Report v'+PAY25_REPORT_VERSION:key==='paylifeplus'?'Report v'+PAYLIFE_PLUS_REPORT_VERSION:key==='paylife20'?'Report v'+PAY20LIFE_REPORT_VERSION:key==='annuityfix'?'Report v'+ANNUITY_FIX_REPORT_VERSION:key==='annuitysure'?'Report v'+ANNUITY_SURE_REPORT_VERSION:''}</span>
+            <strong>${key==='pay5Foundation'?'AIA 5Pay10 — ใบสรุป A4':key==='termFoundation'?'AIA Term — ใบสรุปสัญญาหลัก':key==='ciprocare'?'CI ProCare — ใบสรุป A4 1 หน้า':key==='cisupercare'?superCareName(state.sum)+' — ใบสรุป A4 1 หน้า':key==='excellent'?(state.excellent.mode==='full'?'Excellent + สัญญาเพิ่มเติม — A4':'Excellent — ใบสรุป A4 1 หน้า'):key==='legacy'?'Legacy Prestige Plus — ใบสรุป A4':key==='pay25'?(state.pay25.mode==='full'?'15 Pay 25 + สัญญาเพิ่มเติม — A4':'15 Pay 25 — ใบสรุป A4 1 หน้า'):key==='plusHappy'?'20Pay Life Plus + Health Happy — A4':key==='plusSaver'?'20Pay Life Plus + Health Saver — A4':key==='paylifeplus'?(state.paylifeplus.mode==='full'?'20Pay Life Plus + สัญญาเพิ่มเติม — A4':'20Pay Life Plus — ใบสรุป A4'):key==='paylife20'?'20PL + เลือกความคุ้มครองเอง — ใบสรุป A4 1 หน้า':key==='pay20happy'?'20PL + Health Happy — ใบสรุป A4':key==='pay20saver'?'20PL + Health Saver — ใบสรุป A4':key==='annuityfix'?'Annuity Fix — ตารางรายปี A4':key==='annuitysure'?'Annuity Sure — ตารางรายปี A4':'ตัวอย่างใบสรุปก่อนบันทึก'}</strong>
+            <span class="rp-preview-status">${key==='pay5Foundation'?'สะสมทรัพย์ 10 ปี':key==='termFoundation'?'เบี้ยประมาณการ':key==='ciprocare'?'Report v'+CI_PROCARE_REPORT_VERSION:key==='cisupercare'?'Report v'+CI_SUPERCARE_REPORT_VERSION:key==='excellent'?'Report v'+EXCELLENT_REPORT_VERSION:key==='legacy'?'Report v'+LEGACY_REPORT_VERSION:key==='pay25'?'Report v'+PAY25_REPORT_VERSION:key==='paylifeplus'?'Report v'+PAYLIFE_PLUS_REPORT_VERSION:key==='paylife20'?'Report v'+PAY20LIFE_REPORT_VERSION:key==='annuityfix'?'Report v'+ANNUITY_FIX_REPORT_VERSION:key==='annuitysure'?'Report v'+ANNUITY_SURE_REPORT_VERSION:''}</span>
             <div class="rp-preview-actions">
               
-              ${key==='termFoundation' || key==='ciprocare' || key==='cisupercare' || key==='excellent' || key==='legacy' || key==='pay25' || key==='paylife20' || key==='paylifeplus' || key==='plusHappy' || key==='plusSaver' || key==='pay20happy' || key==='pay20saver' || key==='annuityfix' || key==='annuitysure' ? `
+              ${key==='pay5Foundation' || key==='termFoundation' || key==='ciprocare' || key==='cisupercare' || key==='excellent' || key==='legacy' || key==='pay25' || key==='paylife20' || key==='paylifeplus' || key==='plusHappy' || key==='plusSaver' || key==='pay20happy' || key==='pay20saver' || key==='annuityfix' || key==='annuitysure' ? `
                 <button type="button" class="rp-preview-download-pdf">ดาวน์โหลด PDF</button>
               ` : `
                 <button type="button" class="rp-preview-download">ดาวน์โหลด PNG</button>
@@ -16825,7 +16900,7 @@ function showReportPreview(key){
     const previewContent = host.querySelector('.rp-preview-content');
     const fitStage = host.querySelector('.rp-preview-fit-stage');
     const fitPaper = host.querySelector('.rp-preview-fit-paper');
-    const isPdfReport = ['termFoundation','ciprocare','cisupercare','excellent','legacy','pay25','paylifeplus','plusHappy','plusSaver','paylife20','pay20happy','pay20saver','annuityfix','annuitysure'].includes(key);
+    const isPdfReport = ['pay5Foundation','termFoundation','ciprocare','cisupercare','excellent','legacy','pay25','paylifeplus','plusHappy','plusSaver','paylife20','pay20happy','pay20saver','annuityfix','annuitysure'].includes(key);
     if(isPdfReport && previewContent && fitStage && fitPaper){
       const pdfSource = document.createElement('div');
       pdfSource.className = 'rp-preview-pdf-source';
@@ -16889,14 +16964,14 @@ function showReportPreview(key){
       throw new Error('Preview DOM is incomplete');
     }
 
-    if(key==='termFoundation' || key==='ciprocare' || key==='cisupercare' || key==='excellent' || key==='legacy' || key==='pay25' || key==='paylife20' || key==='paylifeplus' || key==='plusHappy' || key==='plusSaver' || key==='pay20happy' || key==='pay20saver' || key==='annuityfix' || key==='annuitysure'){
+    if(key==='pay5Foundation' || key==='termFoundation' || key==='ciprocare' || key==='cisupercare' || key==='excellent' || key==='legacy' || key==='pay25' || key==='paylife20' || key==='paylifeplus' || key==='plusHappy' || key==='plusSaver' || key==='pay20happy' || key==='pay20saver' || key==='annuityfix' || key==='annuitysure'){
       const pdfBtn = host.querySelector('.rp-preview-download-pdf');
 
       if(!pdfBtn){
         throw new Error('PDF button is missing');
       }
 
-      if(key==='termFoundation'){pdfBtn.addEventListener('click',()=>downloadTermPDF(pdfBtn));}else if(key==='ciprocare'){
+      if(key==='pay5Foundation'){pdfBtn.addEventListener('click',()=>downloadTermPDF(pdfBtn,true));}else if(key==='termFoundation'){pdfBtn.addEventListener('click',()=>downloadTermPDF(pdfBtn));}else if(key==='ciprocare'){
         pdfBtn.addEventListener('click', ()=>downloadCIProCarePDF(pdfBtn));
       }else if(key==='cisupercare'){
         pdfBtn.addEventListener('click', ()=>downloadCISuperCarePDF(pdfBtn));
@@ -18881,7 +18956,7 @@ function viewTermFoundation(app){
 
 /* ===================== main render ===================== */
 function restrictedQuote(){
-  return state.tab==='cisupercare'||isPayLifePlusPlan(state.tab);
+  return state.tab==='pay5Foundation'||state.tab==='cisupercare'||isPayLifePlusPlan(state.tab);
 }
 function quoteValidation(){
   const amount=parseInsuredAmount(document.getElementById('in-sum').value);
@@ -18902,13 +18977,13 @@ function render(){
     setSumValidationUI(check);
     if(!check.ok) return;
   }
-  const map = { excellent:viewExcellent, pay25:viewPay25, paylife20:view20PayLife, paylifeplus:viewPayLifePlus, plusHappy:app=>viewPlusHealth(app,'happy'), plusSaver:app=>viewPlusHealth(app,'saver'), pay20happy:app=>view20HealthCombo(app,'happy'), pay20saver:app=>view20HealthCombo(app,'saver'), ciprocare:viewCIProCare, cisupercare:viewCISuperCare, annuityfix:viewAnnuityFix, annuitysure:viewAnnuitySure, legacy:viewLegacyPrestige, termFoundation:viewTermFoundation };
+  const map = { excellent:viewExcellent, pay25:viewPay25, paylife20:view20PayLife, paylifeplus:viewPayLifePlus, plusHappy:app=>viewPlusHealth(app,'happy'), plusSaver:app=>viewPlusHealth(app,'saver'), pay20happy:app=>view20HealthCombo(app,'happy'), pay20saver:app=>view20HealthCombo(app,'saver'), ciprocare:viewCIProCare, cisupercare:viewCISuperCare, annuityfix:viewAnnuityFix, annuitysure:viewAnnuitySure, legacy:viewLegacyPrestige, pay5Foundation:viewFive, termFoundation:viewTermFoundation };
   map[state.tab](app);
 }
 
 
 function minSumInsuredForPlan(plan=state.tab){
-  if(plan==='termFoundation')return 350000;
+  if(plan==='pay5Foundation')return 20000; if(plan==='termFoundation')return 350000;
   if(isPayLifePlusPlan(plan)) return plusMin(state[plan].term);
   return (plan==='ciprocare' || plan==='cisupercare' || plan==='annuityfix')
     ? SELECTED_PLAN_MIN_SUM_INSURED : SUM_INSURED_MIN;
@@ -19004,7 +19079,7 @@ function wireInputs(){
     const numericValue=parseInsuredAmount(input.value);
     const validation=validateSumInsured(numericValue);
     setSumValidationUI(validation);
-    if(state.tab==='termFoundation'){
+    if(state.tab==='termFoundation'||state.tab==='pay5Foundation'){
       if(validation.ok)input.value=formatInsuredAmount(numericValue);
       return;
     }
