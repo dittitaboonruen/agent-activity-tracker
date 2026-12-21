@@ -19009,7 +19009,7 @@ function viewTermFoundation(app){
   const timeout=setTimeout(()=>controller.abort(),15000);
   try{
    const res=await fetch('/agent/calculators/term-base',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({term,issueAge:age,gender,sumAssured:sum}),signal:controller.signal,cache:'no-store'});
-   if(!res.ok)throw Error();
+   if(!res.ok)throw Error('TERM_'+res.status);
    const d=await res.json();
    if(!panel.isConnected||controller!==termRequest)return;
    if(d.term!==term||d.issueAge!==age||d.sumAssured!==sum||d.rows.length!==term||!Number.isFinite(d.annualPremium))throw Error();
@@ -19026,8 +19026,8 @@ function viewTermFoundation(app){
    ledger.innerHTML='<h3>ความคุ้มครองชีวิต 100% • '+fmt20(sum)+' บาท</h3><div style="overflow:auto"><table class="ledger"><thead><tr><th>ปีกรมธรรม์</th><th>อายุต้นปี</th><th>เบี้ยรายปี</th><th>เบี้ยสะสม</th><th>ทุนประกัน</th></tr></thead><tbody>'+d.rows.map(r=>'<tr><td>'+r.year+'</td><td>'+r.age+'</td><td>'+fmt20(r.premium)+'</td><td>'+fmt20(r.cumulative)+'</td><td>'+fmt20(r.coverage)+'</td></tr>').join('')+'</tbody></table></div>';
    panel.appendChild(ledger);
    panel.appendChild(action);
-  }catch{
-   if(panel.isConnected&&controller===termRequest){badge.textContent='คำนวณไม่สำเร็จ';status.textContent='ยังไม่สามารถคำนวณเบี้ยได้ กรุณาลองอีกครั้ง ';const retry=document.createElement('button');retry.textContent='ลองอีกครั้ง';retry.onclick=render;status.appendChild(retry);}
+  }catch(err){
+   if(panel.isConnected&&controller===termRequest){badge.textContent='คำนวณไม่สำเร็จ';status.textContent=err.message==='TERM_503'?'บริการเบี้ย Term ยังไม่พร้อม จึงยังสร้าง PDF ไม่ได้ กรุณาแจ้งผู้ดูแลระบบ ':'คำนวณเบี้ยไม่สำเร็จ จึงยังสร้าง PDF ไม่ได้ กรุณาลองอีกครั้ง ';const retry=document.createElement('button');retry.textContent='ลองอีกครั้ง';retry.onclick=render;status.appendChild(retry);}
   }finally{clearTimeout(timeout);}
  },240);
  controller.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
