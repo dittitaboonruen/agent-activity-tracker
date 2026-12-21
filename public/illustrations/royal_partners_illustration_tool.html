@@ -10237,7 +10237,7 @@ const state = { age:35, gender:'ชาย', sum:1000000, tax:0.1, tab:'paylife20
   annuityfix: { annualPension:200000, income:1000000, frequency:'รายปี' },
   annuitysure: { payPlan:'ชำระเบี้ยฯ จนถึงอายุ 60 ปี' },
   legacy: { term:10, savedSum:null, tableView:'A' },
-  pay5Foundation:{interest:1.25}, termFoundation: { term:10 },
+  termFoundation: { term:10 },
   standardSavedSum:1000000
 };
 
@@ -14307,7 +14307,7 @@ function buildPay25Section2HTML(data){
     <div class="rp-section p25-section2">
       <div class="rp-section-title">2 ระยะเวลาความคุ้มครองและภาษี</div>
 
-      <div class="p25-section2-layout ${state.pay25.mode==='full'?'pay25-rider-balanced':''}">
+      <div class="p25-section2-layout">
         <div class="p25-section2-info">
           <div class="rp-info-box">
             <div class="head">ระยะเวลาความคุ้มครอง</div>
@@ -14324,7 +14324,7 @@ function buildPay25Section2HTML(data){
           </div>
         </div>
 
-        ${state.pay25.mode==='full'?'':brochureHTML}
+        ${brochureHTML}
       </div>
 
       <div class="rp-red-remark rp-red-remark-before-payment">
@@ -16677,17 +16677,17 @@ function closeReportPreview(){
   document.getElementById('report-preview-host').innerHTML = '';
 }
 
-function calcFive(age,si,tax,interest){
- if(!Number.isInteger(age)||age<16||age>60||!Number.isFinite(si)||si<20000||si>1000000||!Number.isFinite(interest)||interest<0)return null;
+function calcFive(age,si,tax){
+ if(!Number.isInteger(age)||age<16||age>60||!Number.isFinite(si)||si<20000||si>1000000)return null;
  const prem=(age>=56?900:age>=41?880:870)*si/1000;
  let acc=0;
  const rows=Array.from({length:10},(_,i)=>{
    const k=i+1, pay=k>=2&&k<=9?.04*si:0;
-   acc=acc*(1+interest/100)+pay;
+   acc+=pay;
    return {k,age:age+i,death:si*Math.min(k,5),adb:Math.min(1000000,si*Math.max(1,6-k)),prem:k<=5?prem:0,out:k===10?4.68*si:pay,acc};
  });
  if(!Number.isFinite(acc))return null;
- return {age,si,tax,interest,prem,rows,total:prem*5,relief:Math.min(prem,100000)*tax,accTotal:acc+4.68*si};
+ return {age,si,tax,prem,rows,total:prem*5,relief:Math.min(prem,100000)*tax};
 }
 function fiveChart(d){
  const money=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
@@ -16710,43 +16710,68 @@ function fiveChart(d){
 function fiveTable(d){
  const cell='style="padding:6px 3px;text-align:center;border-bottom:1px solid #e1e3e6;white-space:nowrap"';
  return `<table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums"><thead style="background:#142d47;color:white"><tr>${['ปี','อายุต้นปี','เบี้ยที่ชำระ','คุ้มครองชีวิต','อุบัติเหตุเพิ่ม','เงินคืน / ครบสัญญา','เงินคืนสะสม¹'].map(x=>'<th '+cell+'>'+x+'</th>').join('')}</tr></thead><tbody>${d.rows.map(r=>'<tr style="background:'+(r.k%2?'#fff':'#fcf8ee')+'">'+[r.k,r.age,...[r.prem,r.death,r.adb,r.out,r.acc].map(x=>fmt20(x))].map(x=>'<td '+cell+'>'+x+'</td>').join('')+'</tr>').join('')}</tbody></table>
- <div style="font-size:12px;line-height:1.6;margin:7px 0">¹ เงินคืนสะสมที่ดอกเบี้ยสมมติ ${d.interest}% ต่อปี ยังไม่รวมเงินครบสัญญา • หน่วยเป็นบาท<br>มูลค่าเวนคืนและมูลค่าใช้เงินสำเร็จ ณ สิ้นปี 1–10 ยังไม่มีข้อมูล</div>`;
+ <div style="font-size:12px;line-height:1.6;margin:7px 0">¹ เงินคืนสะสมปีที่ 2–9 ยังไม่รวมเงินครบสัญญา • หน่วยเป็นบาท<br>มูลค่าเวนคืนและมูลค่าใช้เงินสำเร็จ ณ สิ้นปี 1–10 ยังไม่มีข้อมูล</div>`;
 }
 function fiveStats(d){
- return [['เบี้ยรายปี',d.prem],['เบี้ยรวม 5 ปี',d.total],['เงินคืน 8 งวด (32%)',.32*d.si],['ครบสัญญา (468%)',4.68*d.si],['เงินคืนรวม (500%)',5*d.si],['รวมเมื่อสะสมที่ '+d.interest+'%',d.accTotal],['ภาษีที่ประหยัดโดยประมาณ / ปี (ปี 1–5) • ฐาน '+Math.round(d.tax*100)+'%',d.relief]];
+ return [['เบี้ยรายปี',d.prem],['เบี้ยรวม 5 ปี',d.total],['เงินคืน 8 งวด (32%)',.32*d.si],['ครบสัญญา (468%)',4.68*d.si],['เงินคืนรวม (500%)',5*d.si],['ภาษีที่ประหยัดโดยประมาณ / ปี (ปี 1–5) • ฐาน '+Math.round(d.tax*100)+'%',d.relief]];
 }
 function viewFive(app){
  app.innerHTML=panelShell('savings','AIA 5Pay10 (Non Par)','ชำระเบี้ย 5 ปี • คุ้มครอง 10 ปี • อายุ 16–60 ปี • ทุน 20,000–1,000,000 บาท');
  const panel=app.querySelector('.panel');
  panel.querySelector('.rp-selected-badge').textContent='สะสมทรัพย์';
- panel.insertAdjacentHTML('beforeend',`<label style="display:block;margin:16px">ดอกเบี้ยสมมติเมื่อสะสมเงินคืน (% ต่อปี) <input type="number" min="0" step="0.25" value="${state.pay5Foundation.interest}" style="max-width:115px;padding:8px;border:1px solid #cfb378;border-radius:8px;font:inherit"></label>`);
- const field=panel.querySelector('input');
- function refresh(){
-   while(field.parentElement.nextElementSibling)field.parentElement.nextElementSibling.remove();
-   const age=Number(document.getElementById('in-age').value),si=parseInsuredAmount(document.getElementById('in-sum').value);
-   const d=calcFive(age,si,state.tax,field.valueAsNumber);
+ const age=Number(document.getElementById('in-age').value),si=parseInsuredAmount(document.getElementById('in-sum').value);
+   const d=calcFive(age,si,state.tax);
    if(!d){
-     panel.insertAdjacentHTML('beforeend','<p role="alert" style="margin:16px;color:#a21836">กรุณาตรวจสอบอายุ 16–60 ปี ทุน 20,000–1,000,000 บาท และดอกเบี้ยตั้งแต่ 0% ขึ้นไป</p>');return;
+     panel.insertAdjacentHTML('beforeend','<p role="alert" style="margin:16px;color:#a21836">กรุณาตรวจสอบอายุ 16–60 ปี ทุน 20,000–1,000,000 บาท</p>');return;
    }
-   state.pay5Foundation.interest=d.interest;
+
    const stats=fiveStats(d);
-   fillSummary(app,[0,1,5,4].map(i=>({lbl:stats[i][0],val:fmt20(stats[i][1])})));
+   fillSummary(app,[0,1,3,4].map(i=>({lbl:stats[i][0],val:fmt20(stats[i][1])})));
    panel.insertAdjacentHTML('beforeend',`<div class="ledger-wrap"><div style="overflow:auto"><div style="min-width:690px">${fiveChart(d)}</div></div>
-   <p>เงินคืน 8 งวด ${fmt20(.32*si)} บาท • ${stats[6][0]} เท่ากับ ${fmt20(d.relief)} บาท</p>
+   <p>เงินคืน 8 งวด ${fmt20(.32*si)} บาท • ${stats[5][0]} เท่ากับ ${fmt20(d.relief)} บาท</p>
    <h3>ผลประโยชน์รายปี</h3><div style="overflow:auto"><div style="min-width:710px">${fiveTable(d)}</div></div></div>
    <div class="export-row"><button type="button" class="btn-export">ดูใบสรุปและดาวน์โหลด PDF</button></div>`);
    panel.querySelector('.btn-export').onclick=()=>showReportPreview('pay5Foundation',{...d,gender:state.gender,name:[state.customer.firstName,state.customer.lastName].filter(Boolean).join(' ')});
- }
- field.oninput=refresh;refresh();
+
 }
 function fiveReport(d){
  const stats=fiveStats(d);
  return `<div class="rp-report"><div class="rp-report-pages"><section class="ex-report-page" id="five-page" style="width:794px;height:1123px;padding:22px 26px;box-sizing:border-box;background:white;color:#142d47;font-size:13px;line-height:1.5">
- <div style="background:#142d47;color:white;padding:13px 16px;border-bottom:4px solid #c19b51"><b style="font-size:21px">AIA 5Pay10 (Non Par)</b>　 ชำระเบี้ย 5 ปี • คุ้มครอง 10 ปี</div>
- <div style="padding:10px 0;overflow-wrap:anywhere">${escapeResourceHtml(d.name||'ลูกค้า')}　${escapeResourceHtml(d.gender)} • อายุ ${d.age} ปี　 ทุนประกัน ${fmt20(d.si)} บาท</div>
- <div style="display:flex;margin-bottom:10px">${[0,1,5,4].map((i,j)=>'<div style="flex:1;padding:10px;background:'+['#fff1d5','#e9f4ed','#e7f1fb','#fbe8ee'][j]+'">'+stats[i][0]+'<br><b style="font-size:16px">'+fmt20(stats[i][1])+'</b></div>').join('')}</div>
+          <div class="rp-report-head">
+            <div><div class="rp-report-title">AIA 5Pay10 (Non Par)</div></div>
+            <div class="rp-report-sum">
+              <div class="l">จำนวนเงินเอาประกันภัย</div>
+              <div class="v">${fmt20(d.si)} บาท</div>
+            </div>
+          </div>
+
+          <div style="padding:6px 18px;background:#fffdf8;border-bottom:1px solid #d9d2bf;">
+            <div style="font-size:8px;color:#847c69;">ชื่อลูกค้า</div>
+            <div style="font-size:12px;font-weight:700;color:#0F1B2E;">${escapeResourceHtml(d.name) || '—'}</div>
+          </div>
+
+          <div class="rp-report-meta">
+            <div class="cell"><div class="l">เพศ</div><div class="v">${escapeResourceHtml(d.gender)}</div></div>
+            <div class="cell"><div class="l">อายุ</div><div class="v">${d.age} ปี</div></div>
+            <div class="cell"><div class="l">ระยะชำระเบี้ย</div><div class="v">5 ปี</div></div>
+          </div>
+
+          <div class="ex-summary-row" style="margin-bottom:12px!important">
+            <div class="ex-summary-box">
+              <div class="l">เบี้ยประกันภัยต่อปี</div>
+              <div class="v">${fmt20(d.prem)} บาท</div>
+            </div>
+            <div class="ex-summary-box">
+              <div class="l">เงินคืนรายปีรวม ปีที่ 2–9</div>
+              <div class="v">${fmt20(d.si*.32)} บาท</div>
+            </div>
+            <div class="ex-summary-box em">
+              <div class="l">ครบกำหนดสัญญา ปีที่ 10</div>
+              <div class="v">${fmt20(4.68*d.si)} บาท</div>
+            </div>
+          </div>
  ${fiveChart(d)}
- <div style="padding:9px 0">${stats[6][0]} เท่ากับ ${fmt20(d.relief)} บาท</div>
+ <div style="padding:9px 0">${stats[5][0]} เท่ากับ ${fmt20(d.relief)} บาท</div>
  ${fiveTable(d)}
  <div class="rp-red-remark rp-red-remark-before-payment">หมายเหตุ: ใช้สำหรับประกอบการเรียนการสอนเท่านั้น ไม่ใช่เอกสารเสนอขายหรือสัญญาประกันภัย</div>
  <img style="display:block;width:470px;max-width:100%;height:auto;margin:10px auto" src="${escapeResourceHtml(GLOBAL_REPORT_PAYMENT.imagePath)}" alt="AIA ผ่อน 0% นาน 4 เดือน">
