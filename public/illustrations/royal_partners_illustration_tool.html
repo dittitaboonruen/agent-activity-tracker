@@ -16707,8 +16707,8 @@ function fiveChart(d){
  <div style="margin-top:7px">อุบัติเหตุเพิ่มเติมสูงสุด 1,000,000 บาทต่อราย • แสดง % ของทุนหลังจำกัดวงเงิน</div>
  <b>ปี 2–9 รับปีละ ${money(d.rows[1].out)} บาท × 8 ครั้ง + ปี 10 รับ ${money(d.rows[9].out)} บาท = ${money(5*d.si)} บาท</b></div>`;
 }
-function fiveTable(d){
- const cell='style="padding:6px 3px;text-align:center;border-bottom:1px solid #e1e3e6;white-space:nowrap"';
+function fiveTable(d,pdf=false){
+ const cell='style="padding:'+(pdf?2:6)+'px 3px;text-align:center;border-bottom:1px solid #e1e3e6;white-space:nowrap"';
  return `<table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums"><thead style="background:#142d47;color:white"><tr>${['ปี','อายุต้นปี','เบี้ยที่ชำระ','คุ้มครองชีวิต','อุบัติเหตุเพิ่ม','เงินคืน / ครบสัญญา','เงินคืนสะสม¹'].map(x=>'<th '+cell+'>'+x+'</th>').join('')}</tr></thead><tbody>${d.rows.map(r=>'<tr style="background:'+(r.k%2?'#fff':'#fcf8ee')+'">'+[r.k,r.age,...[r.prem,r.death,r.adb,r.out,r.acc].map(x=>fmt20(x))].map(x=>'<td '+cell+'>'+x+'</td>').join('')+'</tr>').join('')}</tbody></table>
  <div style="font-size:12px;line-height:1.6;margin:7px 0">¹ เงินคืนสะสมปีที่ 2–9 ยังไม่รวมเงินครบสัญญา • หน่วยเป็นบาท<br>มูลค่าเวนคืนและมูลค่าใช้เงินสำเร็จ ณ สิ้นปี 1–10 ยังไม่มีข้อมูล</div>`;
 }
@@ -16735,8 +16735,7 @@ function viewFive(app){
 
 }
 function fiveReport(d){
- const stats=fiveStats(d);
- return `<div class="rp-report"><div class="rp-report-pages"><section class="ex-report-page" id="five-page" style="width:794px;height:1123px;padding:22px 26px;box-sizing:border-box;background:white;color:#142d47;font-size:13px;line-height:1.5">
+ return `<div class="rp-report"><div class="rp-report-pages"><section class="ex-report-page" id="five-page" style="width:794px;height:1123px;padding:12px 26px;box-sizing:border-box;background:white;color:#142d47;font-size:13px;line-height:1.5">
           <div class="rp-report-head">
             <div><div class="rp-report-title">AIA 5Pay10 (Non Par)</div></div>
             <div class="rp-report-sum">
@@ -16756,7 +16755,7 @@ function fiveReport(d){
             <div class="cell"><div class="l">ระยะชำระเบี้ย</div><div class="v">5 ปี</div></div>
           </div>
 
-          <div class="ex-summary-row" style="margin-bottom:12px!important">
+          <div class="ex-summary-row" style="margin-bottom:5px!important">
             <div class="ex-summary-box">
               <div class="l">เบี้ยประกันภัยต่อปี</div>
               <div class="v">${fmt20(d.prem)} บาท</div>
@@ -16771,10 +16770,16 @@ function fiveReport(d){
             </div>
           </div>
  ${fiveChart(d)}
- <div style="padding:9px 0">${stats[5][0]} เท่ากับ ${fmt20(d.relief)} บาท</div>
- ${fiveTable(d)}
+ <div style="background:#142d47;color:white;margin:8px 0 4px;padding:4px 10px;font-size:12px;font-weight:700;border-left:4px solid #bc9547">1 ผลประโยชน์รายปี</div>
+ ${fiveTable(d,true)}
+ <div style="background:#142d47;color:white;margin:4px 0 6px;padding:4px 10px;font-size:12px;font-weight:700;border-left:4px solid #bc9547">2 ระยะเวลาความคุ้มครองและภาษี</div>
+ <div style="display:flex;gap:6px;font-size:12px;line-height:1.55">
+ <div style="flex:1;border:1px solid #d9d2bf;padding:9px"><b>ระยะเวลาความคุ้มครอง</b><br>ชำระเบี้ย 5 ปี และคุ้มครอง 10 ปี<br>ความคุ้มครองชีวิตปีที่ 1–5 เพิ่มจาก 100% เป็น 500%<br>ปีที่ 6–10 คุ้มครองชีวิต 500% ของทุนประกัน</div>
+ <div style="flex:1;border:1px solid #d9d2bf;padding:9px"><b>ประมาณการภาษีที่ประหยัดได้</b><br>${d.tax?fmt20(d.relief)+' บาท/ปี ในปีที่ 1–5<br>คำนวณตามฐานภาษี '+Math.round(d.tax*100)+'%':'ไม่เสียภาษี (ฐานภาษี 0%)'}</div>
+ <a href="https://www.aiaprotect.com/wp-content/uploads/2025/02/Brochure-5Pay10-Non-Par_27Jan2023.pdf_Final.pdf" target="_blank" rel="noopener noreferrer" style="width:106px;text-align:center;text-decoration:none;color:#142d47;border:1px solid #d9d2bf;font-size:11px"><b>โบรชัวร์ 5Pay10</b><img src="data:image/png;base64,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" alt="QR โบรชัวร์ 5Pay10" style="display:block;width:90px;height:90px;margin:auto" decoding="sync"></a>
+ </div>
  <div class="rp-red-remark rp-red-remark-before-payment">หมายเหตุ: ใช้สำหรับประกอบการเรียนการสอนเท่านั้น ไม่ใช่เอกสารเสนอขายหรือสัญญาประกันภัย</div>
- <img style="display:block;width:470px;max-width:100%;height:auto;margin:10px auto" src="${escapeResourceHtml(GLOBAL_REPORT_PAYMENT.imagePath)}" alt="AIA ผ่อน 0% นาน 4 เดือน">
+ <img style="display:block;width:426px;max-width:100%;height:auto;margin:3px auto" src="${escapeResourceHtml(GLOBAL_REPORT_PAYMENT.imagePath)}" alt="AIA ผ่อน 0% นาน 4 เดือน">
  <div style="text-align:right;color:#866532;font-size:11px">ROYAL PARTNER • หน้า 1 / 1</div></section></div></div>`;
 }
 function buildTermReport(snapshot){
