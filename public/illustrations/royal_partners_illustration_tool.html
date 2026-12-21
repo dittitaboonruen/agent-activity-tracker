@@ -16581,8 +16581,8 @@ function paginateExcellentRiderReport(root){
  const all=[...report.querySelectorAll(':scope > .ex-report-page')];
  all.forEach((page,i)=>{
   const footer=page.querySelector(':scope > .ex-report-inner > .rp-page-number');
-  if(termQA&&footer)footer.style.cssText='color:#a12038!important;font-weight:bold!important;font-size:10px!important';
-  if(footer)footer.textContent=termQA?termNotice+' • หน้า '+(i+1)+'/'+all.length:'ROYAL PARTNER · ใบสรุปข้อเสนอ · หน้า '+(i+1)+'/'+all.length;
+
+  if(footer)footer.textContent='ROYAL PARTNER · ใบสรุปข้อเสนอ · หน้า '+(i+1)+'/'+all.length;
  });
  if(overflowItems){
   // Deliberately retain a diagnostic instead of pretending an overflowing item fits.
@@ -16915,7 +16915,7 @@ function showReportPreview(key){
       <div class="rp-preview-overlay" role="dialog" aria-modal="true" aria-label="ตัวอย่างใบสรุป">
         <div class="rp-preview-dialog">
           <div class="rp-preview-toolbar">
-            <strong>${key==='pay5Foundation'?'AIA 5Pay10 — ใบสรุป A4':key==='termFoundation'?(termSnapshot?.model?'AIA Term + สัญญาเพิ่มเติม • ทดสอบภายใน':'AIA Term — ใบสรุปสัญญาหลัก'):key==='ciprocare'?'CI ProCare — ใบสรุป A4 1 หน้า':key==='cisupercare'?superCareName(state.sum)+' — ใบสรุป A4 1 หน้า':key==='excellent'?(state.excellent.mode==='full'?'Excellent + สัญญาเพิ่มเติม — A4':'Excellent — ใบสรุป A4 1 หน้า'):key==='legacy'?'Legacy Prestige Plus — ใบสรุป A4':key==='pay25'?(state.pay25.mode==='full'?'15 Pay 25 + สัญญาเพิ่มเติม — A4':'15 Pay 25 — ใบสรุป A4 1 หน้า'):key==='plusHappy'?'20Pay Life Plus + Health Happy — A4':key==='plusSaver'?'20Pay Life Plus + Health Saver — A4':key==='paylifeplus'?(state.paylifeplus.mode==='full'?'20Pay Life Plus + สัญญาเพิ่มเติม — A4':'20Pay Life Plus — ใบสรุป A4'):key==='paylife20'?'20PL + เลือกความคุ้มครองเอง — ใบสรุป A4 1 หน้า':key==='pay20happy'?'20PL + Health Happy — ใบสรุป A4':key==='pay20saver'?'20PL + Health Saver — ใบสรุป A4':key==='annuityfix'?'Annuity Fix — ตารางรายปี A4':key==='annuitysure'?'Annuity Sure — ตารางรายปี A4':'ตัวอย่างใบสรุปก่อนบันทึก'}</strong>
+            <strong>${key==='pay5Foundation'?'AIA 5Pay10 — ใบสรุป A4':key==='termFoundation'?(termSnapshot?.model?'AIA Term + สัญญาเพิ่มเติม':'AIA Term — ใบสรุปสัญญาหลัก'):key==='ciprocare'?'CI ProCare — ใบสรุป A4 1 หน้า':key==='cisupercare'?superCareName(state.sum)+' — ใบสรุป A4 1 หน้า':key==='excellent'?(state.excellent.mode==='full'?'Excellent + สัญญาเพิ่มเติม — A4':'Excellent — ใบสรุป A4 1 หน้า'):key==='legacy'?'Legacy Prestige Plus — ใบสรุป A4':key==='pay25'?(state.pay25.mode==='full'?'15 Pay 25 + สัญญาเพิ่มเติม — A4':'15 Pay 25 — ใบสรุป A4 1 หน้า'):key==='plusHappy'?'20Pay Life Plus + Health Happy — A4':key==='plusSaver'?'20Pay Life Plus + Health Saver — A4':key==='paylifeplus'?(state.paylifeplus.mode==='full'?'20Pay Life Plus + สัญญาเพิ่มเติม — A4':'20Pay Life Plus — ใบสรุป A4'):key==='paylife20'?'20PL + เลือกความคุ้มครองเอง — ใบสรุป A4 1 หน้า':key==='pay20happy'?'20PL + Health Happy — ใบสรุป A4':key==='pay20saver'?'20PL + Health Saver — ใบสรุป A4':key==='annuityfix'?'Annuity Fix — ตารางรายปี A4':key==='annuitysure'?'Annuity Sure — ตารางรายปี A4':'ตัวอย่างใบสรุปก่อนบันทึก'}</strong>
             <span class="rp-preview-status">${key==='pay5Foundation'?'สะสมทรัพย์ 10 ปี':key==='termFoundation'?'เบี้ยประมาณการ':key==='ciprocare'?'Report v'+CI_PROCARE_REPORT_VERSION:key==='cisupercare'?'Report v'+CI_SUPERCARE_REPORT_VERSION:key==='excellent'?'Report v'+EXCELLENT_REPORT_VERSION:key==='legacy'?'Report v'+LEGACY_REPORT_VERSION:key==='pay25'?'Report v'+PAY25_REPORT_VERSION:key==='paylifeplus'?'Report v'+PAYLIFE_PLUS_REPORT_VERSION:key==='paylife20'?'Report v'+PAY20LIFE_REPORT_VERSION:key==='annuityfix'?'Report v'+ANNUITY_FIX_REPORT_VERSION:key==='annuitysure'?'Report v'+ANNUITY_SURE_REPORT_VERSION:''}</span>
             <div class="rp-preview-actions">
               
@@ -16944,7 +16944,23 @@ function showReportPreview(key){
       while(fitPaper.firstChild) pdfSource.appendChild(fitPaper.firstChild);
       // Keep the original report first so PDF selectors resolve to the unscaled source.
       host.insertBefore(pdfSource,host.firstChild);
-      if((key==='termFoundation'&&termSnapshot?.model) || (key==='excellent' && state.excellent.mode==='full') || (key==='pay25' && state.pay25.mode==='full'))paginateExcellentRiderReport(pdfSource);
+      const paginatePreview=()=>{
+        if(key!=='termFoundation')return paginateExcellentRiderReport(pdfSource);
+        try{
+          paginateExcellentRiderReport(pdfSource);
+        }catch(error){
+          console.warn('Term: using original benefit pages',error.name);
+          pdfSource.innerHTML=reportHTML;
+          const sheets=pdfSource.querySelectorAll('.rp-report-pages > .ex-report-page');
+          sheets.forEach((sheet,i)=>{
+            sheet.classList.remove('excellent-rider-report-page');
+            const footer=sheet.querySelector('.rp-page-number');
+            if(footer)footer.textContent='ROYAL PARTNER · ใบสรุปข้อเสนอ · หน้า '+(i+1)+'/'+sheets.length;
+          });
+          fitReportA4Contents(pdfSource);
+        }
+      };
+      if((key==='termFoundation'&&termSnapshot?.model) || (key==='excellent' && state.excellent.mode==='full') || (key==='pay25' && state.pay25.mode==='full'))paginatePreview();
       const visualReport = pdfSource.cloneNode(true);
       visualReport.className = 'rp-preview-visual-report';
       visualReport.removeAttribute('aria-hidden');
@@ -16981,7 +16997,7 @@ function showReportPreview(key){
           // Re-measure after Thai web fonts load. Rebuild from unpaginated
           // source so previously split benefit blocks cannot be duplicated.
           pdfSource.innerHTML=reportHTML;
-          paginateExcellentRiderReport(pdfSource);
+          paginatePreview();
           fitPaper.innerHTML=pdfSource.innerHTML;
         }
         fitAllReports();
@@ -18927,7 +18943,7 @@ function viewLegacyPrestige(app){
 
 /* ===================== AIA Term foundation V0.1 (no calculation or export) ===================== */
 const termDefaults=structuredClone(state.paylife20);
-const termNotice='ทดสอบภายใน • สิทธิ์แนบสัญญาเพิ่มเติมยังไม่ได้รับการยืนยัน • ห้ามใช้เสนอขาย';
+
 function ensureTermRiders(){
  if(!state.termRiders){state.termRiders=structuredClone(termDefaults);Object.keys(state.termRiders.riders).forEach(k=>state.termRiders.riders[k]=false);state.termRiders.mode='mainOnly';}
  return state.termRiders;
@@ -18968,7 +18984,7 @@ function termOptions(panel){
  box.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap">'+['เฉพาะสัญญาหลัก','เพิ่มสัญญาเพิ่มเติม'].map((name,i)=>'<button type="button" class="pl20-mode-btn '+(i===Number(full)?'active':'')+'" data-term-mode="'+i+'">'+name+'</button>').join('')+'</div>';
  box.querySelectorAll('[data-term-mode]').forEach(b=>b.onclick=()=>{ctx.mode=b.dataset.termMode==='1'?'full':'mainOnly';render()});
  if(full){
-  box.insertAdjacentHTML('beforeend','<p style="color:#a22038">'+termNotice+'</p>');
+
   termRiderControls(box);
  }
  panel.appendChild(box);
