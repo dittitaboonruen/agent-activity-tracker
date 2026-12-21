@@ -10150,7 +10150,17 @@ function renderLedger(el, rows, cols){
 /* ===================== state & UI wiring ===================== */
 const SUM_INSURED_MIN = 100000;
 const SELECTED_PLAN_MIN_SUM_INSURED = 200000; // CI ProCare, CI SuperCare and Annuity Fix only
-const PAYLIFE_PLUS_MIN_SUM_INSURED = 300000; // Base AIA 20Pay Life Plus only
+// Benefits Plus 2025, PDF pp. 18–21 and 29. Shared by screen and report.
+const SUPERCARE_MAX = 15000000;
+const PLUS_MAX = 9999999;
+function isPayLifePlusPlan(plan){return ['paylifeplus','plusHappy','plusSaver'].includes(plan);}
+function plusMin(term){return Number(term)===20 ? 150000 : 300000;}
+function superCareName(sum){return sum>=5000000?'AIA CI SuperCare Prestige':'AIA CI SuperCare';}
+function maxSumForPlan(plan){
+  if(plan==='legacy') return 1000000000;
+  if(plan==='cisupercare') return SUPERCARE_MAX;
+  return isPayLifePlusPlan(plan)?PLUS_MAX:SUM_INSURED_MAX;
+}
 const SUM_INSURED_MAX = 50000000;
 
 const state = { age:35, gender:'ชาย', sum:1000000, tax:0.1, tab:'paylife20',
@@ -10643,11 +10653,11 @@ function viewPay25(app){
    Age index 0..75; columns: male10,female10,male15,female15,male20,female20.
    DO NOT substitute 20PL rates for these premium rates. */
 const PAYLIFE_PLUS_RATES = [[24.35,19.37,17.53,15.42,14.8,13.31],[24.56,19.6,17.69,15.53,14.86,13.31],[24.96,19.97,17.96,15.74,15.06,13.35],[25.37,20.33,18.26,15.95,15.25,13.43],[25.8,20.71,18.56,16.17,15.46,13.55],[26.25,21.11,18.89,16.41,15.69,13.69],[26.72,21.52,19.22,16.65,15.93,13.85],[27.2,21.93,19.57,16.91,16.18,14.04],[27.72,22.39,19.94,17.17,16.45,14.23],[28.26,22.84,20.33,17.44,16.73,14.44],[28.83,23.31,20.74,17.72,17.03,14.69],[29.43,23.8,21.16,18.02,17.35,14.93],[30.03,24.31,21.6,18.33,17.67,15.18],[30.66,24.84,22.04,18.65,18,15.45],[31.28,25.38,22.5,18.98,18.33,15.73],[31.92,25.95,22.96,19.32,18.66,15.96],[32.57,26.53,23.42,19.67,19,16.21],[33.23,27.13,23.88,20.03,19.34,16.46],[33.89,27.75,24.35,20.41,19.69,16.72],[34.57,28.4,24.84,20.8,20.03,16.99],[35.27,29.07,25.33,21.21,20.39,17.28],[35.97,29.78,25.84,21.64,20.76,17.57],[36.71,30.5,26.36,22.08,21.15,17.9],[37.47,31.25,26.91,22.54,21.54,18.22],[38.26,32.03,27.47,23.01,21.96,18.56],[39.07,32.85,28.05,23.51,22.4,18.92],[39.93,33.69,28.67,24.02,22.85,19.3],[40.82,34.57,29.3,24.56,23.34,19.7],[41.76,35.5,29.98,25.12,23.85,20.11],[42.72,36.45,30.67,25.71,24.38,20.56],[43.74,37.44,31.39,26.32,24.94,21.01],[44.79,38.49,32.16,26.96,25.53,21.49],[45.89,39.57,32.95,27.62,26.16,21.99],[47.04,40.7,33.77,28.31,26.81,22.53],[48.21,41.88,34.63,29.03,27.48,23.08],[49.45,43.1,35.52,29.79,28.19,23.66],[50.72,44.37,36.44,30.58,28.93,24.28],[52.05,45.71,37.41,31.41,29.71,24.92],[53.43,47.09,38.41,32.26,30.52,25.59],[54.86,48.53,39.45,33.15,31.37,26.3],[56.33,50.03,40.54,34.09,32.25,27.03],[57.87,51.28,41.66,35.06,33.18,27.79],[59.47,52.58,42.83,36.07,34.15,28.61],[61.13,53.93,44.06,37.11,35.17,29.45],[62.84,55.33,45.32,38.21,36.24,30.33],[64.64,56.78,46.49,39.35,37.35,31.26],[66.48,58.3,47.63,40.54,38.54,32.24],[68.23,59.86,48.82,41.78,39.76,33.27],[69.86,61.49,50.05,43.08,41.06,34.35],[71.55,63.15,51.34,44.43,42.2,35.48],[73.29,64.74,52.67,45.85,43.4,36.68],[75.09,66.38,54.07,47.27,44.66,37.96],[76.95,68.09,55.52,48.54,46,39.3],[78.88,69.86,57.05,49.88,47.41,40.73],[80.89,71.7,58.66,51.28,48.92,42.1],[82.98,73.61,60.35,52.74,50.53,43.44],[85.17,75.59,62.15,54.29,52.26,44.86],[87.45,77.65,64.05,55.91,54.12,46.39],[89.85,79.8,66.08,57.63,56.12,48.03],[92.36,82.04,68.25,59.46,58.29,49.79],[95,84.39,70.57,61.41,60.64,51.7],[97.79,86.86,73.06,63.5,63.2,53.77],[100.74,89.46,75.74,65.75,65.97,56.02],[103.86,92.22,78.64,68.17,68.99,58.48],[107.17,95.15,81.78,70.8,72.29,61.17],[110.71,98.28,85.19,73.66,75.89,64.11],[114.51,101.64,88.9,76.78,79.81,67.34],[118.58,105.23,92.95,80.17,84.11,70.88],[122.97,109.1,97.36,83.87,87.15,74.76],[127.72,113.26,102.18,87.91,92.04,77.83],[132.85,117.73,107.44,92.3,97.53,82.43],[138.39,122.53,113.17,97.09,101.92,85.67],[144.37,127.68,119.4,102.29,108.33,91.05],[150.82,133.2,126.16,107.94,115.3,96.92],[157.76,139.12,133.48,114.07,122.85,103.31],[165.2,145.44,141.39,120.72,131.01,110.27]];
-function calcPayLifePlus(age,gender,sum,term,tax,minSum=150000){
+function calcPayLifePlus(age,gender,sum,term,tax){
   const a=Number(age),si=Number(sum),years=Number(term);
-  // Keep the original 150,000 minimum for the separate Health Happy/Saver combinations.
+  const minSum=plusMin(years);
   if(!Number.isInteger(a)||a<0||a>75||![10,15,20].includes(years)||
-     !Number.isFinite(si)||si<minSum||si>9999999||
+     !Number.isFinite(si)||si<minSum||si>PLUS_MAX||
      !['ชาย','หญิง'].includes(gender)){
     return {ok:false,minSum};
   }
@@ -10709,7 +10719,7 @@ function buildWPCIAppendixHTML(){
  '<div class="wpci-footer">ROYAL PARTNERS · ภาคผนวก WPCI · 2/2</div></section>';
 }
 function buildPayLifePlusReportHTML(){
- const r=calcPayLifePlus(state.age,state.gender,state.sum,state.paylifeplus.term,state.tax,PAYLIFE_PLUS_MIN_SUM_INSURED);
+ const r=calcPayLifePlus(state.age,state.gender,state.sum,state.paylifeplus.term,state.tax);
  if(!r.ok)throw Error('กรุณาตรวจสอบอายุและทุนประกัน');
  const name=escapeResourceHtml([state.customer.firstName,state.customer.lastName].filter(Boolean).join(' ')||'—');
  const payment=GLOBAL_REPORT_PAYMENT;
@@ -10750,7 +10760,7 @@ function ensurePayLifePlusRiders(){
 }
 
 function buildPayLifePlusFullReportHTML(){
-  const main=calcPayLifePlus(state.age,state.gender,state.sum,state.paylifeplus.term,state.tax,PAYLIFE_PLUS_MIN_SUM_INSURED);
+  const main=calcPayLifePlus(state.age,state.gender,state.sum,state.paylifeplus.term,state.tax);
   if(!main.ok)throw Error('กรุณาตรวจสอบอายุและทุนประกันของ 20 Pay Life Plus');
   const riderState=ensurePayLifePlusRiders();
   // Render the selected Plus Rider context directly, without mutating 20PL state.
@@ -10782,7 +10792,7 @@ function buildPayLifePlusFullReportHTML(){
 function viewPayLifePlus(app){
   const term=state.paylifeplus.term;
   const plusMode=state.paylifeplus.mode;
-  const result=calcPayLifePlus(state.age,state.gender,state.sum,term,state.tax,PAYLIFE_PLUS_MIN_SUM_INSURED);
+  const result=calcPayLifePlus(state.age,state.gender,state.sum,term,state.tax);
   app.innerHTML=panelShell('life','AIA 20Pay Life Plus (Non Par)',
     'ชำระเบี้ย 10 / 15 / 20 ปี • คุ้มครองถึงอายุ 99 ปี • TI และ WPCI ตามข้อมูลต้นฉบับ');
   const panel=app.querySelector('.panel');
@@ -10844,7 +10854,7 @@ function viewPayLifePlus(app){
     <div class="plus-term-buttons" role="group" aria-label="ระยะเวลาชำระเบี้ย">
       ${[10,15,20].map(y=>`<button type="button" data-plus-term="${y}" class="${y===term?'active':''}" aria-pressed="${y===term}">${y} ปี</button>`).join('')}
     </div>
-    <div class="plus-term-help">อายุรับประกัน 15 วัน–75 ปี • ทุนขั้นต่ำทุกระยะชำระเบี้ย 300,000 บาท • สูงสุด 9,999,999 บาท</div>
+    <div class="plus-term-help">อายุรับประกัน 15 วัน–75 ปี • ทุนขั้นต่ำ ${fmt(plusMin(term))} บาท • สูงสุด 9,999,999 บาท</div>
   `;
   panel.appendChild(controls);
   controls.querySelectorAll('[data-plus-term]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -11318,7 +11328,7 @@ function viewCISuperCare(app){
 
   app.innerHTML = panelShell(
     'ci',
-    `AIA CI SuperCare ${pp}/99`,
+    `${superCareName(state.sum)} ${pp}/99`,
     `คุ้มครองโรคร้ายแรงระดับต้นถึงระดับรุนแรง ชำระเบี้ย ${pp} ปี คุ้มครองถึงอายุ 99 ปี`,
     true
   );
@@ -11331,10 +11341,10 @@ function viewCISuperCare(app){
     <div class="sc-plan-switch-label">เลือกระยะเวลาชำระเบี้ย</div>
     <div class="sc-plan-switch-buttons">
       <button type="button" class="sc-plan-btn ${pp===10?'active':''}" data-pay-period="10">
-        CI SuperCare 10/99
+        ${superCareName(state.sum)} 10/99
       </button>
       <button type="button" class="sc-plan-btn ${pp===20?'active':''}" data-pay-period="20">
-        CI SuperCare 20/99
+        ${superCareName(state.sum)} 20/99
       </button>
     </div>
   `;
@@ -11993,7 +12003,7 @@ function productCardData(key){
   if(key==='cisupercare'){
     const pp = state.cisupercare.payPeriod;
     const r = calcCISuperCare(state.age, state.gender, sum, tax, pp);
-    return { title:'AIA CI SuperCare', desc:'คุ้มครองโรคร้ายแรงระดับต้นถึงรุนแรง ชำระเบี้ย '+pp+' ปี', ci:true,
+    return { title:superCareName(sum), desc:'คุ้มครองโรคร้ายแรงระดับต้นถึงรุนแรง ชำระเบี้ย '+pp+' ปี', ci:true,
       premiumLabel:'เบี้ยประกันภัยปีแรก (สุทธิ)', premiumValue:r.net,
       benefits:[
         {t:'โรคร้ายแรงระดับต้น-ปานกลาง (18 โรค) จ่ายครั้งเดียว 20%', n:fmt(sum*0.2)},
@@ -14425,7 +14435,7 @@ function buildCISuperCareReportData(){
     reportVersion: CI_SUPERCARE_REPORT_VERSION,
     product: {
       code:'CI_SUPERCARE',
-      name:`AIA CI SuperCare ${payPeriod}/99`,
+      name:`${superCareName(sumInsured)} ${payPeriod}/99`,
       payYears:payPeriod,
       coverToAge:99,
     },
@@ -14484,8 +14494,8 @@ function validateCISuperCareReportData(data){
     return {ok:false, errors:['ไม่พบข้อมูลรายงาน']};
   }
 
-  if(!Number.isInteger(data.customer.age) || data.customer.age < 0 || data.customer.age > 99){
-    errors.push('อายุไม่ถูกต้อง');
+  if(!Number.isInteger(data.customer.age) || data.customer.age < 0 || data.customer.age > 65){
+    errors.push('CI SuperCare รับอายุ 15 วัน ถึง 65 ปี');
   }
 
   if(!['ชาย','หญิง'].includes(data.customer.gender)){
@@ -14496,8 +14506,8 @@ function validateCISuperCareReportData(data){
     errors.push('จำนวนเงินเอาประกันภัยไม่ถูกต้อง');
   }else if(data.customer.sumInsured < SELECTED_PLAN_MIN_SUM_INSURED){
     errors.push('จำนวนเงินเอาประกันภัยต่ำกว่าขั้นต่ำ 200,000 บาท');
-  }else if(data.customer.sumInsured > SUM_INSURED_MAX){
-    errors.push('จำนวนเงินเอาประกันภัยเกินสูงสุด 50,000,000 บาท');
+  }else if(data.customer.sumInsured > SUPERCARE_MAX){
+    errors.push('จำนวนเงินเอาประกันภัยเกินสูงสุด 15,000,000 บาท');
   }
 
   if(![10,20].includes(data.product.payYears)){
@@ -16648,6 +16658,7 @@ function closeReportPreview(){
 }
 
 function showReportPreview(key){
+  if(restrictedQuote() && !quoteValidation().ok){setSumValidationUI(quoteValidation());return;}
   const host = document.getElementById('report-preview-host');
 
   try{
@@ -16741,7 +16752,7 @@ function showReportPreview(key){
       <div class="rp-preview-overlay" role="dialog" aria-modal="true" aria-label="ตัวอย่างใบสรุป">
         <div class="rp-preview-dialog">
           <div class="rp-preview-toolbar">
-            <strong>${key==='ciprocare'?'CI ProCare — ใบสรุป A4 1 หน้า':key==='cisupercare'?'CI SuperCare — ใบสรุป A4 1 หน้า':key==='excellent'?(state.excellent.mode==='full'?'Excellent + สัญญาเพิ่มเติม — A4':'Excellent — ใบสรุป A4 1 หน้า'):key==='legacy'?'Legacy Prestige Plus — ใบสรุป A4':key==='pay25'?(state.pay25.mode==='full'?'15 Pay 25 + สัญญาเพิ่มเติม — A4':'15 Pay 25 — ใบสรุป A4 1 หน้า'):key==='plusHappy'?'20Pay Life Plus + Health Happy — A4':key==='plusSaver'?'20Pay Life Plus + Health Saver — A4':key==='paylifeplus'?(state.paylifeplus.mode==='full'?'20Pay Life Plus + สัญญาเพิ่มเติม — A4':'20Pay Life Plus — ใบสรุป A4'):key==='paylife20'?'20PL + เลือกความคุ้มครองเอง — ใบสรุป A4 1 หน้า':key==='pay20happy'?'20PL + Health Happy — ใบสรุป A4':key==='pay20saver'?'20PL + Health Saver — ใบสรุป A4':key==='annuityfix'?'Annuity Fix — ตารางรายปี A4':key==='annuitysure'?'Annuity Sure — ตารางรายปี A4':'ตัวอย่างใบสรุปก่อนบันทึก'}</strong>
+            <strong>${key==='ciprocare'?'CI ProCare — ใบสรุป A4 1 หน้า':key==='cisupercare'?superCareName(state.sum)+' — ใบสรุป A4 1 หน้า':key==='excellent'?(state.excellent.mode==='full'?'Excellent + สัญญาเพิ่มเติม — A4':'Excellent — ใบสรุป A4 1 หน้า'):key==='legacy'?'Legacy Prestige Plus — ใบสรุป A4':key==='pay25'?(state.pay25.mode==='full'?'15 Pay 25 + สัญญาเพิ่มเติม — A4':'15 Pay 25 — ใบสรุป A4 1 หน้า'):key==='plusHappy'?'20Pay Life Plus + Health Happy — A4':key==='plusSaver'?'20Pay Life Plus + Health Saver — A4':key==='paylifeplus'?(state.paylifeplus.mode==='full'?'20Pay Life Plus + สัญญาเพิ่มเติม — A4':'20Pay Life Plus — ใบสรุป A4'):key==='paylife20'?'20PL + เลือกความคุ้มครองเอง — ใบสรุป A4 1 หน้า':key==='pay20happy'?'20PL + Health Happy — ใบสรุป A4':key==='pay20saver'?'20PL + Health Saver — ใบสรุป A4':key==='annuityfix'?'Annuity Fix — ตารางรายปี A4':key==='annuitysure'?'Annuity Sure — ตารางรายปี A4':'ตัวอย่างใบสรุปก่อนบันทึก'}</strong>
             <span class="rp-preview-status">${key==='ciprocare'?'Report v'+CI_PROCARE_REPORT_VERSION:key==='cisupercare'?'Report v'+CI_SUPERCARE_REPORT_VERSION:key==='excellent'?'Report v'+EXCELLENT_REPORT_VERSION:key==='legacy'?'Report v'+LEGACY_REPORT_VERSION:key==='pay25'?'Report v'+PAY25_REPORT_VERSION:key==='paylifeplus'?'Report v'+PAYLIFE_PLUS_REPORT_VERSION:key==='paylife20'?'Report v'+PAY20LIFE_REPORT_VERSION:key==='annuityfix'?'Report v'+ANNUITY_FIX_REPORT_VERSION:key==='annuitysure'?'Report v'+ANNUITY_SURE_REPORT_VERSION:''}</span>
             <div class="rp-preview-actions">
               
@@ -18769,28 +18780,44 @@ function viewTermFoundation(app){
 }
 
 /* ===================== main render ===================== */
+function restrictedQuote(){
+  return state.tab==='cisupercare'||isPayLifePlusPlan(state.tab);
+}
+function quoteValidation(){
+  const amount=parseInsuredAmount(document.getElementById('in-sum').value);
+  const result=validateSumInsured(amount);
+  if(!result.ok) return result;
+  if(amount!==state.sum) return {ok:false,message:'กรุณายืนยันทุนประกันอีกครั้ง'};
+  if(state.tab==='cisupercare' && state.age>65) return {ok:false,message:'CI SuperCare รับอายุ 15 วัน ถึง 65 ปี'};
+  return result;
+}
 function render(){
   syncSelectedPlanSumMinimum();
   syncTabActive();
   const app = document.getElementById('app');
   app.innerHTML = '';
+  if(restrictedQuote()){
+    const check=quoteValidation();
+    setSumValidationUI(check);
+    if(!check.ok) return;
+  }
   const map = { excellent:viewExcellent, pay25:viewPay25, paylife20:view20PayLife, paylifeplus:viewPayLifePlus, plusHappy:app=>viewPlusHealth(app,'happy'), plusSaver:app=>viewPlusHealth(app,'saver'), pay20happy:app=>view20HealthCombo(app,'happy'), pay20saver:app=>view20HealthCombo(app,'saver'), ciprocare:viewCIProCare, cisupercare:viewCISuperCare, annuityfix:viewAnnuityFix, annuitysure:viewAnnuitySure, legacy:viewLegacyPrestige, termFoundation:viewTermFoundation };
   map[state.tab](app);
 }
 
 
 function minSumInsuredForPlan(plan=state.tab){
-  if(plan==='paylifeplus') return PAYLIFE_PLUS_MIN_SUM_INSURED;
+  if(isPayLifePlusPlan(plan)) return plusMin(state[plan].term);
   return (plan==='ciprocare' || plan==='cisupercare' || plan==='annuityfix')
     ? SELECTED_PLAN_MIN_SUM_INSURED : SUM_INSURED_MIN;
 }
 
-// Shared input: only the three selected tabs (SuperCare includes both pay terms) get 200,000.
+
 function syncSelectedPlanSumMinimum(){
   const min=state.tab==='legacy'?10000000:minSumInsuredForPlan();
-  const maximum=state.tab==='legacy'?1000000000:SUM_INSURED_MAX;
+  const maximum=maxSumForPlan(state.tab);
   const help=document.getElementById('sum-help');
-  if(help) help.textContent='ขั้นต่ำ '+min.toLocaleString('en-US')+' • สูงสุด 50,000,000 บาท';
+  if(help) help.textContent='ขั้นต่ำ '+min.toLocaleString('en-US')+' • สูงสุด '+maximum.toLocaleString('en-US')+' บาท';
 
   if(state.sum < min){
     state.sum=min;
@@ -18803,7 +18830,7 @@ function syncSelectedPlanSumMinimum(){
 function validateSumInsured(value){
   const numericValue = Number(value);
   const min=state.tab==='legacy'?10000000:minSumInsuredForPlan();
-  const maximum=state.tab==='legacy'?1000000000:SUM_INSURED_MAX;
+  const maximum=maxSumForPlan(state.tab);
 
   if(!Number.isFinite(numericValue)){
     return {ok:false, message:'กรุณากรอกทุนประกันเป็นตัวเลข'};
@@ -18814,7 +18841,7 @@ function validateSumInsured(value){
   }
 
   if(numericValue > maximum){
-    return {ok:false, message:state.tab==='legacy'?'ทุนประกันสูงสุด 1,000,000,000 บาท':'ทุนประกันสูงสุด 50,000,000 บาท'};
+    return {ok:false, message:'ทุนประกันสูงสุด '+maximum.toLocaleString('en-US')+' บาท'};
   }
 
   return {ok:true, message:''};
@@ -18857,6 +18884,7 @@ function wireInputs(){
     const numericValue=parseInsuredAmount(raw);
     const validation=validateSumInsured(numericValue);
     setSumValidationUI(validation);
+    if(!validation.ok && restrictedQuote()) document.getElementById('app').replaceChildren();
     if(validation.ok){
       state.sum=numericValue;
       render();
@@ -18882,7 +18910,7 @@ function wireInputs(){
       input.value=formatInsuredAmount(state.sum);
       setSumValidationUI({ok:true, message:''});
       render();
-    }else{
+    }else if(!restrictedQuote()){
       input.value=formatInsuredAmount(state.sum);
     }
   });
