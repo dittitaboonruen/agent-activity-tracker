@@ -16691,7 +16691,8 @@ function buildTermReport(snapshot){
  '<div class="term-qa-timeline" style="margin:8px 18px;padding:9px;border:1px solid #d9d2bf;font-size:11px"><b style="color:#d31346">ภาพแสดงผลประโยชน์และความคุ้มครองชีวิต</b><div style="margin-top:6px;background:#9893b0;color:white;text-align:center;padding:8px">ความคุ้มครองชีวิต 100% • '+m(d.sumAssured)+' บาท</div><div style="display:flex;gap:2px;margin-top:4px">'+years+'</div><div style="display:flex;gap:2px">'+arrows+'</div><div style="text-align:center">ชำระเบี้ย '+t+' ปี • คุ้มครอง '+t+' ปี</div></div>'+
  '<div class="rp-section"><div class="rp-section-title">1 ตารางแสดงผลประโยชน์รายปี</div></div><div class="ex-plan-grid-report ex-plan-a-only"><div class="ex-plan-card"><div class="ex-plan-title">AIA Term '+t+' — ชำระเบี้ยเต็มสัญญา</div><div class="ex-plan-card-stack"><table class="ex-mini-table term-qa-table"><thead><tr><th>ปีกรมธรรม์</th><th>อายุ (ต้นปี)</th><th>เบี้ยหลัก</th><th>เบี้ยสะสม</th><th>ชีวิต (บาท)</th></tr></thead><tbody>'+rows+'</tbody></table></div></div></div>'+
  '<div class="rp-info-box" style="font-size:13px;padding:8px">เบี้ยก่อนส่วนลด '+m(d.standardPremium)+' บาท • ส่วนลด '+m(d.discount)+' บาทต่อปี<br>เฉพาะสัญญาหลัก ไม่มีเงินปันผล ไม่มีเงินครบกำหนดสัญญา</div>'+
- '<div class="rp-red-remark">เบี้ยประมาณการ โปรดตรวจสอบกับ AIA iPOS+ ก่อนเสนอขาย เอกสารนี้ไม่ใช่กรมธรรม์หรือใบเสนอขายอย่างเป็นทางการ</div><div class="rp-page-number">ROYAL PARTNER • หน้า 1 / 1</div></div></section></div></div>';
+ '<div class="rp-red-remark rp-red-remark-before-payment">หมายเหตุ: ใช้สำหรับประกอบการเรียนการสอนเท่านั้น ไม่ใช่เอกสารเสนอขายหรือสัญญาประกันภัย</div>'+
+ '<div style="margin:0 18px;border:1px solid #d9d2bf;padding:2px"><img src="'+esc(GLOBAL_REPORT_PAYMENT.imagePath)+'" alt="AIA ผ่อน 0% นาน 4 เดือน" style="display:block;width:100%;height:90px;object-fit:contain" loading="eager" decoding="sync"></div><div class="rp-page-number">ROYAL PARTNER • หน้า 1 / 1</div></div></section></div></div>';
 }
 async function downloadTermPDF(btn){
  const page=document.querySelector('.rp-preview-pdf-source #term-qa-report-page-1');
@@ -18846,10 +18847,10 @@ function viewTermFoundation(app){
    const action=document.createElement('div');action.className='export-row';
    action.innerHTML='<button type="button" class="btn-export">ดูใบสรุปและดาวน์โหลด PDF</button>';
    action.querySelector('button').onclick=()=>showReportPreview('termFoundation',{data:d,gender,fullName:[state.customer.firstName,state.customer.lastName].filter(Boolean).join(' ')});
-   panel.appendChild(action);
    const ledger=document.createElement('div');ledger.className='ledger-wrap';
    ledger.innerHTML='<h3>ความคุ้มครองชีวิต 100% • '+fmt20(sum)+' บาท</h3><div style="overflow:auto"><table class="ledger"><thead><tr><th>ปีกรมธรรม์</th><th>อายุต้นปี</th><th>เบี้ยรายปี</th><th>เบี้ยสะสม</th><th>ทุนประกัน</th></tr></thead><tbody>'+d.rows.map(r=>'<tr><td>'+r.year+'</td><td>'+r.age+'</td><td>'+fmt20(r.premium)+'</td><td>'+fmt20(r.cumulative)+'</td><td>'+fmt20(r.coverage)+'</td></tr>').join('')+'</tbody></table></div>';
    panel.appendChild(ledger);
+   panel.appendChild(action);
   }catch{
    if(panel.isConnected&&controller===termRequest){badge.textContent='คำนวณไม่สำเร็จ';status.textContent='ยังไม่สามารถคำนวณเบี้ยได้ กรุณาลองอีกครั้ง ';const retry=document.createElement('button');retry.textContent='ลองอีกครั้ง';retry.onclick=render;status.appendChild(retry);}
   }finally{clearTimeout(timeout);}
