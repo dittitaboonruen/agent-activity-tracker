@@ -126,14 +126,8 @@ export default function CalculatorPdfDelivery() {
     setBusy(true);
     setNotice("");
     try {
-      // Attach a human-readable message alongside the actual PDF file.
-      // The receiving app (including LINE) controls whether it displays
-      // the text; iPad/LINE device-level verification is still required.
-      await navigator.share({
-        files: [file],
-        title: "ใบสรุปกรมธรรม์",
-        text: "ขอส่งใบสรุปข้อเสนอแบบประกันค่ะ/ครับ",
-      });
+      // File-only share: device-level iPad/LINE verification required.
+      await navigator.share({ files: [file] });
     } catch (error) {
       if (!(error instanceof DOMException && error.name === "AbortError")) {
         setNotice("เมนูแชร์ไม่พร้อมใช้งาน กรุณาใช้ “ดาวน์โหลด PDF” แล้วแชร์ไฟล์จากอุปกรณ์แทน");
@@ -204,7 +198,7 @@ export default function CalculatorPdfDelivery() {
                 <button type="button" onClick={sharePdf} disabled={busy} style={secondaryButton}>
                   {busy ? "กำลังเปิดเมนูแชร์..." : "ส่งผ่าน LINE / อีเมล"}
                 </button>
-                <p style={actionHint}>ส่งไฟล์ PDF พร้อมข้อความให้ลูกค้าผ่าน LINE หรืออีเมล</p>
+                <p style={actionHint}>ส่งเฉพาะไฟล์ PDF ผ่าน LINE หรืออีเมล</p>
               </div>
             </div>
             <p style={{ fontSize: 12, color: "#5D6470", marginBottom: 0, lineHeight: 1.6 }}>
