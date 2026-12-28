@@ -15,3 +15,27 @@ test("exact private data still available but missing rows stay unknown",()=>{
  const r=calc({issueAge:40,gender:"หญิง",sumAssured:100000,rawData});assert.equal(r.rows[1].dividends["1"].cashDividend,1288);assert.equal(r.rows[2].dividends["1"].cashDividend,null);assert.equal(r.rows[9].dividends["1"].deathTotal,903000);assert.equal(r.scenarios[0].totalDividend,10000);
 });
 test("age and sum limits enforced",()=>assert.throws(()=>calc({issueAge:0,gender:"หญิง",sumAssured:100000}),RangeError));
+
+test("owner confirmed male 41 and female 28 exact tuples correct premiums for all nine years",()=>{
+ for(const [issueAge,gender,annualPremium] of [[41,"ชาย",88300],[28,"หญิง",79000]]){
+  const r=calc({issueAge,gender,sumAssured:100000});
+  assert.equal(r.annualPremium,annualPremium);
+  assert.equal(r.totalPremium,annualPremium*9);
+  assert.equal(r.premiumStatus,"qaConfirmedQuote");
+  assert.equal(r.rows.filter(z=>z.premium>0).length,9);
+  assert.ok(r.rows.slice(0,9).every((z,i)=>z.premium===annualPremium&&z.cumulativePremium===(i+1)*annualPremium));
+  assert.ok(r.rows.slice(9).every(z=>z.premium===0&&z.cumulativePremium===annualPremium*9));
+  assert.equal(r.scenarios[0].totalDividend,null);
+  assert.equal(r.rows[0].deathBenefit,null);
+ }
+});
+test("confirmed quotes not applied to other gender, age or sum",()=>{
+ for(const input of [{issueAge:41,gender:"หญิง",sumAssured:100000},{issueAge:28,gender:"ชาย",sumAssured:100000},{issueAge:41,gender:"ชาย",sumAssured:200000},{issueAge:42,gender:"ชาย",sumAssured:100000}]){
+  const r=calc(input);assert.equal(r.premiumStatus,"qaEstimate");assert.equal(r.sourceMode,"estimate");
+ }
+});
+test("stale private scenario rows with different premium not applied to corrected quote",()=>{
+ const rawData=JSON.stringify({quotes:[{issueAge:41,gender:"ชาย",sumAssured:100000,annualPremium:88212.5,policyValues:{1:{deathBenefit:100000}},scenarios:{"1":{totalDividend:5000,rows:{2:{cashDividend:500}}}}}]});
+ const r=calc({issueAge:41,gender:"ชาย",sumAssured:100000,rawData});
+ assert.equal(r.annualPremium,88300);assert.equal(r.rows[0].deathBenefit,null);assert.equal(r.rows[1].dividends["1"].cashDividend,null);assert.equal(r.scenarios[0].totalDividend,null);
+});
