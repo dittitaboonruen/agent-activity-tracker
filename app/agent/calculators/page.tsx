@@ -1,11 +1,15 @@
 import Link from "next/link";
 import CalculatorPdfDelivery from "./CalculatorPdfDelivery";
+import { canUseSavingSureEducation } from "@/lib/saving-sure-education-access";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "เครื่องมือคำนวณและจัดทำใบสรุปประกอบการเสนอขาย | Royal Partner",
 };
 
-export default function CalculatorPage() {
+export default async function CalculatorPage() {
+  const savingSureEducation = await canUseSavingSureEducation();
   return (
     <main
       style={{
@@ -34,7 +38,7 @@ export default function CalculatorPage() {
         </h1>
 
 
-        <CalculatorPdfDelivery />
+        <CalculatorPdfDelivery savingSureEducation={savingSureEducation} />
       </div>
     </main>
   );
