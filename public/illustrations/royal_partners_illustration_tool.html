@@ -19229,7 +19229,7 @@ function savingSureEducationNote(){
 }
 function savingSureReportResources(){
  const resources=getProductResources('savingSureFoundation');
- return '<div class="ss-qa-resources">'+buildBrochureSlot('savingSureFoundation',resources.brochure,{},true)+savingSureEducationNote()+buildPaymentCard(resources.payment,true)+'<p class="ss-qa-promo-condition">ผ่อน 0% 4 เดือน สำหรับเบี้ยปีแรกและบัตร/กรมธรรม์ที่ร่วมรายการ ตามเงื่อนไข AIA และ AUTOPAY โปรด <a href="https://www.aia.co.th/th/events-promotions/creditcards" target="_blank" rel="noopener noreferrer">ตรวจสอบโปรโมชันปัจจุบัน</a> ก่อนใช้สิทธิ</p></div>';
+ return '<div class="ss-qa-resources">'+buildBrochureSlot('savingSureFoundation',resources.brochure,{},true)+savingSureEducationNote()+buildPaymentCard(resources.payment,true)+'</div>';
 }
 function buildSavingSureQaReport(snapshot){
  if(!savingsQaMode||!snapshot?.data||snapshot.data.plan!=='savingSure'||!snapshot.data.rows?.length)throw Error('ข้อมูล Saving Sure ไม่พร้อม');
