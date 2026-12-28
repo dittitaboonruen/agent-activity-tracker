@@ -132,7 +132,7 @@ export default function CalculatorPdfDelivery() {
       await navigator.share({
         files: [file],
         title: "ใบสรุปกรมธรรม์",
-        text: "ขอส่งใบข้อเสนอแบบประกันค่ะ/ครับ",
+        text: "ใบข้อเสนอแบบประกัน",
       });
     } catch (error) {
       if (!(error instanceof DOMException && error.name === "AbortError")) {
