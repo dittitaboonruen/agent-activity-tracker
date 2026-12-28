@@ -9364,6 +9364,15 @@ body > .rp-sales-shell .plus-ledger table thead th *{
 .term-unified-results .ledger-wrap{margin-top:14px}
 
 /* Saving Sure QA only */
+.ss-qa-report-page .ss-qa-resources{margin-top:2px;display:grid;gap:4px}
+.ss-qa-report-page .ss-qa-resources .rp-resource-card{padding:4px!important;min-height:0!important;margin:0!important}
+.ss-qa-report-page .ss-qa-resources .rp-resource-qr{width:84px!important;height:84px!important;flex:0 0 84px!important}
+.ss-qa-report-page .ss-qa-resources .rp-resource-qr img{width:100%!important;height:100%!important;object-fit:contain!important}
+.ss-qa-report-page .ss-qa-resources .rp-resource-payment-image{height:auto!important;max-height:94px!important;display:flex;justify-content:center}
+.ss-qa-report-page .ss-qa-resources .rp-resource-payment-image img{width:100%!important;height:auto!important;max-height:94px!important;object-fit:contain!important}
+.ss-qa-report-page .ss-qa-education-note{color:#b91c1c!important;font-size:12px!important;font-weight:700!important;line-height:1.4!important;margin:3px 0!important}
+.ss-qa-report-page .ss-qa-promo-condition{font-size:10px!important;line-height:1.35!important;color:#57473c;margin:0!important}
+
 .ss-qa-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
 .ss-qa-card{background:#fff0d5;color:#142a47;border:1px solid #d9d2bf;padding:9px 12px;border-radius:5px;font-size:12px;line-height:1.45}
 .ss-qa-card:nth-child(3),.ss-qa-card:nth-child(4){background:#e3f2e9}
@@ -12245,6 +12254,15 @@ const GLOBAL_REPORT_PAYMENT = Object.freeze({
 });
 
 const PRODUCT_RESOURCE_REGISTRY = Object.freeze({
+  savingSureFoundation: {
+    brochure: {
+      title: 'โบรชัวร์ AIA Saving Sure (Non Par)',
+      targetUrl: 'https://www.aia.co.th/content/dam/th-wise/docs/our-product/AIA_Saving%20_Sure_Brochure_21Sep2023.pdf',
+      qrImagePath: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYgAAAGIAQAAAABzOEqLAAAC6UlEQVR4nO1b0YrkMAyTjvn/X9Y92LI7HBzsQ7Np6t1l6ISKjWMcWY5D4Yc/f34KGMQgBjGIQRyI+AAA41mgKBCKMQEABVD1xq52nIL4APDKAwAoIbwAUGA+9xt72nEKIvyR0UBBJCCUC6D85njZ1I5jEZJAEBIh4t90+CF2HIEgSVJBGCJAECB/d1ZvQuR+5TAIP0RcUBCYhNKBsqcdpyAgqZzxn99+eU87TkF8AHyRhILPqUxyr9y+bFbvRTCy21z6eNR1VKaTya+W+QNAeQEgLP+g+hbhMnrwboT1h0LsEZCsRfJ70rv3rD3tOAXRO5O+xnKIEDpYOPFxN8JhIBCiykEx6p0rBLrGH7cjqp5YLqCJHaHP2ytcNqv3IiLfZZZIAO9bmVWx8l2Kk1/dj0g+h3I7ioxKGQx2hZgeWjSrtyMEb0p0CTGGSCSRF6/vbMfzETRVV35FBwcq77UyHP1xO8L8ET6wILRUp0qv01WsPe04DBHUITLdQmblRJSC6PmNWDGr9yJM58g9SpaDBEG2gN/cjscjumaFXPRa+Kwkdi/D8Mf9iNCDl04SVxZpRej6Loc/ViF8VJ6ZVZV0U4tUvKyd1SsRznczq0rRRxN4JLtqNbirHachCCjSK5GRYFWfT5S1KE7/1e2Ijg+fdSSXZKti8fz0M6zV5+0IfKVYbiDl6POF9SsixGCSRcrD0u3odHdrO56PuDK3o8NipM7W5bOpiY+7Eeylz8/qX0g/eWDlrN6LqP5ESs0i6YQkdFeuJj7WISgwi4iXsyeqmnc5/LFOn8dfN/q4+0dR4Y2md839j/sRX/ej+vKH0161Apn+xHX8kb0l9MmUcvnVlRS47LinHYch4qC8j23j1gcz4QLZ5yNb23EYglFgj1Pa6DfxUa18L+cJdpyC8IlgVkkI0tUSIi+KPMGOxyOkImyVBIy7OpebUqtn9UJE1UuAvoRzuYNe1RNMfrXMHzf/j0EMYhCDGMR5iL99O5X//wqG8wAAAABJRU5ErkJggg==',
+      version: 'Official AIA',
+      active: true,
+    },
+  },
   excellent: {
     brochure: {
       title: 'โบรชัวร์ Excellent',
@@ -12434,6 +12452,7 @@ function getProductResourceLabel(productKey, options = {}){
     pay20life:'20PL',
     annuityfix:'AIA Annuity Fix',
     annuitysure:'AIA Annuity Sure',
+    savingSureFoundation:'AIA Saving Sure (Non Par)',
   };
 
   return labels[key] || 'แบบประกัน';
@@ -19205,13 +19224,20 @@ function savingSureQaDisclosure(){
 function savingSureQaNotes(){
  return '<div class="ss-qa-notes"><b>รายละเอียดและเงื่อนไข</b><p>ชำระเบี้ย 10 ปี คุ้มครองถึงอายุ 99 ปี ไม่มีเงินปันผล เงินคืนอ้างอิงช่วงอายุตามเงื่อนไขกรมธรรม์</p><p>แบบประกันมีความคุ้มครองกรณีเสียชีวิตตามเงื่อนไขกรมธรรม์ แต่เอกสารนี้ไม่แสดงจำนวนเงินคุ้มครองดังกล่าว ไม่รวมสัญญาเพิ่มเติม ภาษี หรือดอกเบี้ยสะสม</p><p>ตารางใช้อายุต้นปี เงินคืนจ่าย ณ สิ้นปีตามอายุครบจริง กราฟใช้ช่วงอายุสิ้นปีจำลอง</p>'+savingSureQaDisclosure()+'<p class="ss-qa-source">Internal QA — สำหรับทดสอบเท่านั้น ไม่ใช่ใบเสนอขายทางการ</p></div>';
 }
+function savingSureEducationNote(){
+ return '<div class="ss-qa-education-note rp-red-remark rp-red-remark-before-payment" role="note">หมายเหตุ: ใช้สำหรับประกอบการเรียนการสอนเท่านั้น ไม่ใช่เอกสารเสนอขายหรือสัญญาประกันภัย</div>';
+}
+function savingSureReportResources(){
+ const resources=getProductResources('savingSureFoundation');
+ return '<div class="ss-qa-resources">'+buildBrochureSlot('savingSureFoundation',resources.brochure,{},true)+savingSureEducationNote()+buildPaymentCard(resources.payment,true)+'<p class="ss-qa-promo-condition">ผ่อน 0% 4 เดือน สำหรับเบี้ยปีแรกและบัตร/กรมธรรม์ที่ร่วมรายการ ตามเงื่อนไข AIA และ AUTOPAY โปรด <a href="https://www.aia.co.th/th/events-promotions/creditcards" target="_blank" rel="noopener noreferrer">ตรวจสอบโปรโมชันปัจจุบัน</a> ก่อนใช้สิทธิ</p></div>';
+}
 function buildSavingSureQaReport(snapshot){
  if(!savingsQaMode||!snapshot?.data||snapshot.data.plan!=='savingSure'||!snapshot.data.rows?.length)throw Error('ข้อมูล Saving Sure ไม่พร้อม');
  const d=snapshot.data,esc=escapeResourceHtml,m=savingSureQaMoney,pages=[];
  const head='<div class="rp-report-head"><div class="rp-report-title">AIA Saving Sure (Non Par)</div><div class="rp-report-sum"><div class="l">จำนวนเงินเอาประกันภัย</div><div class="v">'+m(snapshot.sum)+' บาท</div></div></div>';
  const meta='<div class="rp-report-meta"><div class="cell"><div class="l">อายุ</div><div class="v">'+snapshot.age+' ปี</div></div><div class="cell"><div class="l">เพศที่เลือก (QA)</div><div class="v">'+esc(snapshot.gender)+'</div></div><div class="cell"><div class="l">ชำระเบี้ย / คุ้มครอง</div><div class="v">10 ปี / ถึง 99 ปี</div></div></div>';
- pages.push(head+meta+savingSureQaSummary(d)+'<div class="rp-section-title">1 ภาพแสดงผลประโยชน์ด้านการออม</div>'+savingSureQaHybridChart(d,snapshot.sum)+savingSureQaNotes()+'<p class="ss-qa-source">แหล่งเบี้ย: '+esc(d.source||'—')+' • รอเทียบ iPOS+</p>');
- for(let i=0;i<d.rows.length;i+=22)pages.push(head+'<div class="rp-section-title">2 ตารางผลประโยชน์รายปี (สัญญาหลัก)</div>'+savingSureQaAnnualTable(d.rows.slice(i,i+22))+savingSureQaDisclosure()+'<p class="ss-qa-source">Internal QA — สำหรับทดสอบเท่านั้น</p>');
+ pages.push(head+meta+savingSureQaSummary(d)+'<div class="rp-section-title">1 ภาพแสดงผลประโยชน์ด้านการออม</div>'+savingSureQaHybridChart(d,snapshot.sum)+savingSureQaNotes()+'<p class="ss-qa-source">แหล่งเบี้ย: '+esc(d.source||'—')+' • รอเทียบ iPOS+</p>'+savingSureReportResources());
+ for(let i=0;i<d.rows.length;i+=22)pages.push(head+'<div class="rp-section-title">2 ตารางผลประโยชน์รายปี (สัญญาหลัก)</div>'+savingSureQaAnnualTable(d.rows.slice(i,i+22))+savingSureQaDisclosure()+savingSureEducationNote()+'<p class="ss-qa-source">Internal QA — สำหรับทดสอบเท่านั้น</p>');
  return '<div class="rp-report"><div class="rp-report-pages">'+pages.map((p,i)=>'<section class="ex-report-page ss-qa-report-page"><div class="ex-report-inner">'+p+'<div class="rp-page-number">หน้า '+(i+1)+' / '+pages.length+' • Saving Sure — ออมเบื้องต้น (QA)</div></div></section>').join('')+'</div></div>';
 }
 async function downloadSavingSureQaPDF(btn){
@@ -19219,7 +19245,7 @@ async function downloadSavingSureQaPDF(btn){
  const pages=[...document.querySelectorAll('.rp-preview-pdf-source .ss-qa-report-page')];
  if(!pages.length||!window.jspdf?.jsPDF){alert('ไม่พบรายงานหรือระบบ PDF');return;}
  const old=btn.textContent;btn.dataset.busy='1';btn.disabled=true;btn.textContent='กำลังสร้าง PDF...';
- try{if(document.fonts?.ready)await document.fonts.ready;fitReportA4Contents(pages[0].parentElement);const {jsPDF}=window.jspdf,pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});for(let i=0;i<pages.length;i++){if(i)pdf.addPage('a4','portrait');const canvas=await renderReportPageToCanvas(pages[i]);pdf.addImage(canvas.toDataURL('image/png'),'PNG',0,0,210,297,undefined,'FAST');}await savePdfCrossDevice(pdf,'royal-partner-saving-sure-QA-'+Date.now()+'.pdf');}catch(e){alert(e.message||'สร้าง PDF ไม่สำเร็จ');}finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent=old;}
+ try{if(document.fonts?.ready)await document.fonts.ready;await waitForReportResourceImages(pages[0].parentElement);fitReportA4Contents(pages[0].parentElement);const {jsPDF}=window.jspdf,pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});for(let i=0;i<pages.length;i++){if(i)pdf.addPage('a4','portrait');const canvas=await renderReportPageToCanvas(pages[i]);pdf.addImage(canvas.toDataURL('image/png'),'PNG',0,0,210,297,undefined,'FAST');}const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=t=>date.find(p=>p.type===t)?.value;await savePdfCrossDevice(pdf,'Saving Sure_'+part('year')+'-'+part('month')+'-'+part('day')+'.pdf');}catch(e){alert(e.message||'สร้าง PDF ไม่สำเร็จ');}finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent=old;}
 }
 function viewSavingSureQaV1(app){
  if(!savingsQaMode){app.textContent='กำลังพัฒนา';return;}
