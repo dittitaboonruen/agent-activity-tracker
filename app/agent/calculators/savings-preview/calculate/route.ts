@@ -21,7 +21,7 @@ export async function POST(request:Request) {
       return reply({error:"ข้อมูลไม่ถูกต้อง"},400);
     if (input.plan === "term") return reply(calculateTerm({term:input.term,issueAge:input.issueAge,gender:input.gender,sumAssured:input.sumAssured,rawRates:process.env.TERM_QA_RATES_JSON}));
     if (input.plan === "lifetimeIncome") {
-      return reply(calculateLifetimeDesign({issueAge:input.issueAge,gender:input.gender,sumAssured:input.sumAssured,reference:input.reference===true,rawData:process.env.LIFETIME_INCOME_V2_DATA_JSON}));
+      return reply(calculateLifetimeDesign({issueAge:input.issueAge,gender:input.gender,sumAssured:input.sumAssured,reference:input.reference===true,rawData:process.env.LIFETIME_INCOME_V2_DATA_JSON,rawRates:process.env.LIFETIME_INCOME_STANDARD_RATES_JSON}));
     }
     const premium = resolvePreviewPremium({plan:input.plan,issueAge:input.issueAge,sumAssured:input.sumAssured,
       annualPremium:input.annualPremium,rawRates:process.env.SAVINGS_SURE_RATES_JSON});
