@@ -10304,7 +10304,9 @@ const state = { age:35, gender:'ชาย', sum:1000000, tax:0.1, tab:'paylife20
   standardSavedSum:1000000
 };
 
-const savingSureEducationMode = new URLSearchParams(location.search).get('savingSureEducation')==='1';
+const savingSureEducationState = new URLSearchParams(location.search).get('savingSureEducation');
+const savingSureEducationMode = savingSureEducationState==='1';
+const savingSureEducationVisible = savingSureEducationMode || savingSureEducationState==='locked';
 let savingsQaRequest=null;
 const TABS = [
   {id:'paylife20', label:'20PL + เลือกความคุ้มครองเอง', group:'life'},
@@ -10317,7 +10319,7 @@ const TABS = [
   {id:'excellent', label:'Excellent', group:'savings'},
   {id:'pay25', label:'15 Pay 25', group:'savings'},
   {id:'pay5Foundation', label:'AIA 5Pay10', group:'savings'},
-  ...(savingSureEducationMode?[{id:'savingSureFoundation',label:'AIA Saving Sure (Non Par)',group:'savings'}]:[]),
+  ...(savingSureEducationVisible?[{id:'savingSureFoundation',label:'AIA Saving Sure (Non Par)',group:'savings'}]:[]),
   {id:'ciprocare', label:'CI Pro Care', group:'ci'},
   {id:'cisupercare', label:'CI SuperCare', group:'ci'},
   {id:'annuityfix', label:'Annuity Fix', group:'retirement'},
@@ -19216,7 +19218,12 @@ async function downloadSavingSureQaPDF(btn){
  try{if(document.fonts?.ready)await document.fonts.ready;await waitForReportResourceImages(pages[0].parentElement);fitReportA4Contents(pages[0].parentElement);const {jsPDF}=window.jspdf,pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});for(let i=0;i<pages.length;i++){if(i)pdf.addPage('a4','portrait');const canvas=await renderReportPageToCanvas(pages[i]);pdf.addImage(canvas.toDataURL('image/png'),'PNG',0,0,210,297,undefined,'FAST');}await savePdfCrossDevice(pdf,'royal-partner-saving-sure-'+Date.now()+'.pdf');}catch(e){alert(e.message||'สร้าง PDF ไม่สำเร็จ');}finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent=old;}
 }
 function viewSavingSureQaV1(app){
- if(!savingSureEducationMode){app.textContent='กำลังพัฒนา';return;}
+ if(!savingSureEducationMode){
+  app.innerHTML=panelShell('savings','AIA Saving Sure (Non Par)','ชำระเบี้ย 10 ปี • คุ้มครองถึงอายุ 99 ปี • ออมเบื้องต้น');
+  const panel=app.querySelector('.panel');panel.querySelector('.rp-selected-badge').textContent='สำหรับเรียนการสอน';
+  panel.insertAdjacentHTML('beforeend','<div class="ss-qa-warning" role="status"><b>เข้าสู่ระบบเพื่อคำนวณ Saving Sure</b><p>สำหรับบัญชีองค์กรที่มีสิทธิ์ Manager หรือ Admin เท่านั้น กรุณาเข้าสู่ระบบ แล้วกลับมาที่หน้าเครื่องมือและรีเฟรช หากเข้าสู่ระบบแล้วแต่ยังไม่สามารถคำนวณได้ กรุณาตรวจสอบสิทธิ์บัญชี</p><a href="/login" target="_blank" rel="noopener noreferrer" style="color:inherit;font-weight:700;text-decoration:underline">เข้าสู่ระบบบัญชีองค์กร ↗</a></div>'+savingSureQaDisclosure());
+  return;
+ }
  app.innerHTML=panelShell('savings','AIA Saving Sure (Non Par)','ชำระเบี้ย 10 ปี • คุ้มครองถึงอายุ 99 ปี • ออมเบื้องต้น');
  const panel=app.querySelector('.panel');panel.querySelector('.rp-selected-badge').textContent='สำหรับเรียนการสอน';
  const note=document.createElement('div');note.className='ss-qa-warning';note.textContent='อายุรับประกัน 15 วัน–50 ปี • ทุนขั้นต่ำ 100,000 บาท • รองรับเฉพาะอายุเต็มปี 1–50 ปี • สัญญาหลักเท่านั้น';panel.appendChild(note);
