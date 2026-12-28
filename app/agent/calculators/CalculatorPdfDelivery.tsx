@@ -12,6 +12,49 @@ function safePdfFilename(raw: string): string {
   return cleaned.toLowerCase().endsWith(".pdf") ? cleaned : cleaned + ".pdf";
 }
 
+function proposalPdfFilename(raw: string, reportTitle = "", now = new Date()): string {
+  // Date from the PDF-generation timestamp, displayed in Bangkok time.
+  const timestamp = raw.match(/-(\d{13})\.pdf$/i);
+  const generatedAt = timestamp ? new Date(Number(timestamp[1])) : now;
+  const date = Number.isFinite(generatedAt.getTime()) ? generatedAt : now;
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(date);
+  const part = (type: string) => parts.find(p => p.type === type)?.value || "";
+  const day = [part("year"), part("month"), part("day")].join("-");
+
+  // Match only the known product prefix; never copy customer names or versions.
+  const prefixes: Record<string, string> = {
+    "paylife-plus": "20Pay Life Plus",
+    "20paylife": "20Pay Life",
+    "pay20happy": "20PL + Health Happy",
+    "pay20saver": "20PL + Health Saver",
+    "ci-procare": "CI ProCare",
+    "ci-supercare": "CI SuperCare",
+    "excellent": "Excellent",
+    "pay25": "15 Pay 25",
+    "5pay10": "AIA 5Pay10",
+    "annuityfix": "Annuity Fix",
+    "annuitysure": "Annuity Sure",
+    "legacy-prestige-plus": "AIA Legacy Prestige Plus",
+  };
+  const normalized = raw.toLowerCase();
+  let plan = Object.entries(prefixes).find(([prefix]) =>
+    normalized.startsWith("royal-partner-" + prefix + "-")
+  )?.[1] || "ใบข้อเสนอแบบประกัน";
+
+  // The old filenames omit these variants. Read the actual rendered report title.
+  if (normalized.startsWith("royal-partner-term-")) {
+    const duration = reportTitle.match(/\bTerm\s+(5|10|15|20)\b/i)?.[1];
+    plan = duration ? `AIA Term ${duration}` : "AIA Term";
+  } else if (normalized.startsWith("royal-partner-plus-health-")) {
+    const health = reportTitle.match(/Health\s+(Happy|Saver)/i)?.[1]?.toLowerCase();
+    plan = health === "happy" ? "20Pay Life Plus + Health Happy"
+      : health === "saver" ? "20Pay Life Plus + Health Saver" : "20Pay Life Plus + Health";
+  }
+  return safePdfFilename(`${plan}_${day}.pdf`);
+}
+
 export default function CalculatorPdfDelivery() {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const urlRef = useRef<string | null>(null);
@@ -61,7 +104,16 @@ export default function CalculatorPdfDelivery() {
         URL.revokeObjectURL(urlRef.current);
         urlRef.current = null;
       }
-      setDocument({ blob, filename: safePdfFilename(data.filename) });
+      // The iframe is same-origin and already contains the generated report.
+      // Read only its plan title for legacy filenames missing the plan variant.
+      let reportTitle = "";
+      try {
+        reportTitle = frameRef.current?.contentDocument
+          ?.querySelector(".rp-preview-pdf-source .rp-report-title")?.textContent || "";
+      } catch {
+        // Fall back to the known original filename prefix.
+      }
+      setDocument({ blob, filename: proposalPdfFilename(data.filename, reportTitle) });
       setNotice("");
       setBusy(false);
     };
