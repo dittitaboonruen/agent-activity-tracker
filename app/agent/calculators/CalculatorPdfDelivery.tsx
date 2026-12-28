@@ -210,7 +210,7 @@ export default function CalculatorPdfDelivery({savingSureEducation=false}:{savin
       <iframe
         ref={frameRef}
         title="เครื่องมือคำนวณและจัดทำใบสรุปประกอบการเสนอขาย"
-        src={savingSureEducation ? "/illustrations/royal_partners_illustration_tool.html?savingSureEducation=1&v=saving-sure-education-20261228" : "/illustrations/royal_partners_illustration_tool.html"}
+        src={savingSureEducation ? "/illustrations/royal_partners_illustration_tool.html?savingSureEducation=1&v=saving-sure-education-clean-20261228" : "/illustrations/royal_partners_illustration_tool.html"}
         sandbox="allow-scripts allow-downloads allow-same-origin allow-modals allow-popups allow-popups-to-escape-sandbox"
         referrerPolicy="no-referrer"
         style={{

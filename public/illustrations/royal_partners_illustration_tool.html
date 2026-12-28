@@ -19197,8 +19197,7 @@ function savingSureReportResources(){
  const resources=getProductResources('savingSureFoundation');
  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const active=day>='2026-10-01'&&day<='2026-12-31';
- const currentPromo='<p class="ss-qa-promo-condition">ตรวจสอบรายการและเงื่อนไขล่าสุดจาก <a href="https://www.aia.co.th/th/events-promotions/creditcards" target="_blank" rel="noopener noreferrer">AIA</a> ก่อนใช้สิทธิ</p>';
- return '<div class="ss-qa-resources">'+buildBrochureSlot('savingSureFoundation',resources.brochure,{},true)+savingSureEducationNote()+(active?buildPaymentCard(resources.payment,true)+'<p class="ss-qa-promo-condition">ผ่อน 0% 4 เดือน สำหรับเบี้ยปีแรกตั้งแต่ 20,000 บาทและบัตร/กรมธรรม์ที่ร่วมรายการ ตามเงื่อนไข AIA และ AUTOPAY ถึง 31 ธันวาคม 2569</p>':'')+currentPromo+'</div>';
+ return '<div class="ss-qa-resources">'+buildBrochureSlot('savingSureFoundation',resources.brochure,{},true)+savingSureEducationNote()+(active?buildPaymentCard(resources.payment,true):'')+'</div>';
 }
 function buildSavingSureQaReport(snapshot){
  if(!savingSureEducationMode||!snapshot?.data||snapshot.data.plan!=='savingSure'||!snapshot.data.rows?.length)throw Error('ข้อมูล Saving Sure ไม่พร้อม');
