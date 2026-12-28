@@ -1,6 +1,7 @@
 import Link from "next/link";
 import CalculatorPdfDelivery from "./CalculatorPdfDelivery";
 import { canUseSavingSureEducation } from "@/lib/saving-sure-education-access";
+import { savingSureEducationConfigured } from "@/lib/saving-sure-education.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,8 @@ export const metadata = {
 };
 
 export default async function CalculatorPage() {
-  const savingSureEducation = await canUseSavingSureEducation();
+  const savingSureEducationVisible = savingSureEducationConfigured(process.env);
+  const savingSureEducation = savingSureEducationVisible && await canUseSavingSureEducation();
   return (
     <main
       style={{
@@ -38,7 +40,7 @@ export default async function CalculatorPage() {
         </h1>
 
 
-        <CalculatorPdfDelivery savingSureEducation={savingSureEducation} />
+        <CalculatorPdfDelivery savingSureEducation={savingSureEducation} savingSureEducationVisible={savingSureEducationVisible} />
       </div>
     </main>
   );
