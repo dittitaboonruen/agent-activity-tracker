@@ -9364,6 +9364,33 @@ body > .rp-sales-shell .plus-ledger table thead th *{
 .term-unified-results .ledger-wrap{margin-top:14px}
 
 /* Saving Sure QA only */
+/* 9/99 concept, shares Saving Sure's report design */
+.lti-qa-scenarios{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.lti-qa-scenarios button{flex:1;min-width:110px}
+.lti-qa-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#514969}
+.lti-qa-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:6px 0}
+.lti-qa-summary .ss-qa-card{margin:0}
+.lti-qa-summary .ss-qa-total{grid-column:1/-1}
+.lti-qa-stage{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:6px 0}
+.lti-qa-stage div{border:1px solid #dfd8c8;border-radius:5px;padding:5px;background:#fff8e9;text-align:center;font-size:11px}
+.lti-qa-stage div:last-child{background:#142a47;color:white}
+.lti-qa-stage b{display:block;font-size:15px;margin:2px 0}
+.lti-qa-dividend{color:#574773;background:#f1edf8;border:1px solid #d5c8e4;border-radius:5px;padding:6px;margin:5px 0;font-size:11px}
+.lti-qa-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px;line-height:1.35}
+.lti-qa-table th{background:#142a47;color:white;padding:5px 3px;text-align:center}
+.lti-qa-table td{border:1px solid #e4dfd5;padding:5px 3px;text-align:right;overflow-wrap:anywhere}
+.lti-qa-table td:first-child,.lti-qa-table td:nth-child(2){text-align:center}
+.lti-qa-table tr:nth-child(even){background:#f7f3ea}
+.lti-qa-table .lti-qa-variable{background:#f1edf8;color:#574773}
+.lti-qa-table tr.lti-qa-selected td{box-shadow:inset 0 1px #b8985a,inset 0 -1px #b8985a;font-weight:700}
+.lti-qa-table th.lti-qa-variable{background:#574773;color:white}
+.lti-qa-web .lti-qa-ledger{overflow-x:auto}.lti-qa-web .lti-qa-ledger table{min-width:980px}
+.lti-qa-report-page .lti-qa-summary .ss-qa-card{padding:5px 7px;font-size:11px}
+.lti-qa-report-page .lti-qa-summary .ss-qa-card strong{font-size:16px}
+.lti-qa-report-page .lti-qa-table{font-size:10px}
+.lti-qa-report-page .lti-qa-ledger .lti-qa-table th{font-size:9px;line-height:1.25}
+@media(max-width:640px){.lti-qa-web .lti-qa-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.lti-qa-web .lti-qa-stage{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .ss-qa-report-page .ss-qa-resources{margin-top:2px;display:grid;gap:4px}
 .ss-qa-report-page .ss-qa-resources .rp-resource-card{padding:4px!important;min-height:0!important;margin:0!important}
 .ss-qa-report-page .ss-qa-resources .rp-resource-qr{width:84px!important;height:84px!important;flex:0 0 84px!important}
@@ -12254,6 +12281,7 @@ const GLOBAL_REPORT_PAYMENT = Object.freeze({
 });
 
 const PRODUCT_RESOURCE_REGISTRY = Object.freeze({
+  lifetimeIncomeFoundation: {brochure:{title:'โบรชัวร์ AIA Lifetime Income 9/99 (Par)',targetUrl:'https://www.aia.co.th/content/dam/th-wise/images/th/our-products/aia-lifetime-income/Brochure-AIA-Lifetime-Income_9-99%28Par%29web.pdf',qrImagePath:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcgAAAHIAQAAAADi2kdHAAAD70lEQVR4nO1c2W4jMQwjF/n/X+Y+SJTtYtEUbbqxYU3R3MSMIOiipKHwzePPd4GNbGQjG9nIRh6PfAAA47UoVjilKAL+h+Kz/OWPztnI30M+AIR+UqtM9QkARIhgaJrrL8+S8zIkyelDQdYrQ4XDdOuXR8p5F1IAJQgiAQqQFQr73Fefs5EvRT7mN4RIiKlRhjLDz/KDOg+T8xZk6jNUFSEyHkQIIFhqDIdbSj1LzluQkGQV6Qt/A3SWnLcguTpRVygOl5HVOr3t+Lk9klFXZrEiRBCNZ6ASW2btIpRiz5LzKqQAQYpaE4BIMtwwVXkRxKhHw04PlPMWZGRAFKNGmTyrRIW2yxFLaj5hcyQZapKy7ozKJQwXosvPkf+eKeclyNAZgwiCq05lvUKCAmlCMJmiA+W8AEmNx0qF8o3523qhzJxan3sjKQKk7ZRkvNNQsGAzVvPx2yMpULJCrTaFy61Wi8kivflqG/nJMfFDQNqhAIUyUckt8gUUmOaHtkRW/zM5BYZFstysTXYm5t92tY38EtI8vKRMZKUk5COupssdedM7r7aRnxzOZ6dRk0xlpzdObIP6y2/PkvMWZPjbSGYznV3Hhux5qRwhUudDGyOHtqae56hLKlp6fmg43bPkvAVZfELlPO6xxPeC2yuAE6JwzWfJeQvS85phj8xMd7ZVNz/dEe389gTkMMKpv0KrjxIl++Lm+zZH1jiC9ZiN0Bzso0zcDq97pJwXIM0nMNkEAnKJwvGdqxogRgDfdLWNfHZE/NRsmUAMlvhZI6YiHHD7222RU6cMwGAMVpav+MAqUk+T8ypkTnsl7x56TNodFKSRAQvqfvbuyEh/mNWIcnFFRK490EN+MbHQ80P7Ims+nqNGkXspFUg1s0Vdr2yMrHwoKfmFiUemvcX6eees4+euyAdQDILnbOFFlZEirc2yts+9kdFUyf1ArjbpoMog/VTO+EA5b0HKXMJkmCNUSpoKUnqg6EA5L0Bm6PR6CpcNFj94wnrZSTpLzluQQ2fWlMdMxForY/G30+jCWXJehVz4WsBFSy48JCc02i/s+Lk7ksS01stB0y6rhMUNveScjfwFpFc9VWGTmuZOPK0wj550vbIxctnP9i42UBNEotbQWYCz5LwKyTiShQc8ieAV7Rzqq087fm6L/HB/MPc7tQz7xTyn3XI63rPkvAWZfPwoLEur8zRC3JZIzoA7fh6CZA7HZwtUmk036KK4zcIWV9vIJ0gJdf9FFy0cdejcKN3gahv5j2O5P5ijJTXdTLO4eopyR/tNV9vIZ4f3V+JpnsKt1cHaiKDn/9rfbov8cH+w/3LORjaykY1sZCNPR/4FkMhAdleUkwQAAAAASUVORK5CYII=',version:'Official AIA',active:true}},
   savingSureFoundation: {
     brochure: {
       title: 'โบรชัวร์ AIA Saving Sure (Non Par)',
@@ -12453,6 +12481,7 @@ function getProductResourceLabel(productKey, options = {}){
     annuityfix:'AIA Annuity Fix',
     annuitysure:'AIA Annuity Sure',
     savingSureFoundation:'AIA Saving Sure (Non Par)',
+    lifetimeIncomeFoundation:'AIA Lifetime Income 9/99 (Par)',
   };
 
   return labels[key] || 'แบบประกัน';
@@ -16916,7 +16945,7 @@ function showReportPreview(key){
   try{
     let reportHTML = '';
 
-    if(key==='savingSureQa'){reportHTML=buildSavingSureQaReport(snapshot);}else if(key==='termQa'){reportHTML=buildTermQaReport(snapshot);}else if(key==='ciprocare'){
+    if(key==='lifetimeQa'){reportHTML=buildLifetimeQaReport(snapshot);}else if(key==='savingSureQa'){reportHTML=buildSavingSureQaReport(snapshot);}else if(key==='termQa'){reportHTML=buildTermQaReport(snapshot);}else if(key==='ciprocare'){
       const data = buildCIProCareReportData();
       const validation = validateCIProCareReportData(data);
 
@@ -17008,7 +17037,7 @@ function showReportPreview(key){
             <span class="rp-preview-status">${key==='ciprocare'?'Report v'+CI_PROCARE_REPORT_VERSION:key==='cisupercare'?'Report v'+CI_SUPERCARE_REPORT_VERSION:key==='excellent'?'Report v'+EXCELLENT_REPORT_VERSION:key==='legacy'?'Report v'+LEGACY_REPORT_VERSION:key==='pay25'?'Report v'+PAY25_REPORT_VERSION:key==='paylifeplus'?'Report v'+PAYLIFE_PLUS_REPORT_VERSION:key==='paylife20'?'Report v'+PAY20LIFE_REPORT_VERSION:key==='annuityfix'?'Report v'+ANNUITY_FIX_REPORT_VERSION:key==='annuitysure'?'Report v'+ANNUITY_SURE_REPORT_VERSION:''}</span>
             <div class="rp-preview-actions">
               
-              ${key==='savingSureQa' || key==='termQa' || key==='ciprocare' || key==='cisupercare' || key==='excellent' || key==='legacy' || key==='pay25' || key==='paylife20' || key==='paylifeplus' || key==='plusHappy' || key==='plusSaver' || key==='pay20happy' || key==='pay20saver' || key==='annuityfix' || key==='annuitysure' ? `
+              ${key==='lifetimeQa' || key==='savingSureQa' || key==='termQa' || key==='ciprocare' || key==='cisupercare' || key==='excellent' || key==='legacy' || key==='pay25' || key==='paylife20' || key==='paylifeplus' || key==='plusHappy' || key==='plusSaver' || key==='pay20happy' || key==='pay20saver' || key==='annuityfix' || key==='annuitysure' ? `
                 <button type="button" class="rp-preview-download-pdf">ดาวน์โหลด PDF</button>
               ` : `
                 <button type="button" class="rp-preview-download">ดาวน์โหลด PNG</button>
@@ -17025,7 +17054,7 @@ function showReportPreview(key){
     const previewContent = host.querySelector('.rp-preview-content');
     const fitStage = host.querySelector('.rp-preview-fit-stage');
     const fitPaper = host.querySelector('.rp-preview-fit-paper');
-    const isPdfReport = ['savingSureQa','termQa','ciprocare','cisupercare','excellent','legacy','pay25','paylifeplus','plusHappy','plusSaver','paylife20','pay20happy','pay20saver','annuityfix','annuitysure'].includes(key);
+    const isPdfReport = ['lifetimeQa','savingSureQa','termQa','ciprocare','cisupercare','excellent','legacy','pay25','paylifeplus','plusHappy','plusSaver','paylife20','pay20happy','pay20saver','annuityfix','annuitysure'].includes(key);
     if(isPdfReport && previewContent && fitStage && fitPaper){
       const pdfSource = document.createElement('div');
       pdfSource.className = 'rp-preview-pdf-source';
@@ -17089,14 +17118,16 @@ function showReportPreview(key){
       throw new Error('Preview DOM is incomplete');
     }
 
-    if(key==='savingSureQa' || key==='termQa' || key==='ciprocare' || key==='cisupercare' || key==='excellent' || key==='legacy' || key==='pay25' || key==='paylife20' || key==='paylifeplus' || key==='plusHappy' || key==='plusSaver' || key==='pay20happy' || key==='pay20saver' || key==='annuityfix' || key==='annuitysure'){
+    if(key==='lifetimeQa' || key==='savingSureQa' || key==='termQa' || key==='ciprocare' || key==='cisupercare' || key==='excellent' || key==='legacy' || key==='pay25' || key==='paylife20' || key==='paylifeplus' || key==='plusHappy' || key==='plusSaver' || key==='pay20happy' || key==='pay20saver' || key==='annuityfix' || key==='annuitysure'){
       const pdfBtn = host.querySelector('.rp-preview-download-pdf');
 
       if(!pdfBtn){
         throw new Error('PDF button is missing');
       }
 
-      if(key==='savingSureQa'){
+      if(key==='lifetimeQa'){
+        pdfBtn.addEventListener('click',()=>downloadLifetimeQaPDF(pdfBtn));
+      }else if(key==='savingSureQa'){
         pdfBtn.addEventListener('click',()=>downloadSavingSureQaPDF(pdfBtn));
       }else if(key==='termQa'){
         pdfBtn.addEventListener('click',()=>downloadTermQaPDF(pdfBtn));
@@ -19281,73 +19312,84 @@ function viewSavingSureQaV1(app){
  calculate();
 }
 
-/* 9/99 V2 — independent view, protected API, no client-side ratebook */
+/* 9/99 V3 — design QA and public brochure anchor; private exact rows only */
 let lifetimeQaScenario='2', lifetimeQaTab='benefits', lifetimeQaReference=false;
+function ltiMoney(n){return n===null||n===undefined||!Number.isFinite(n)?'—':fmt20(n);}
+function ltiScenarioLabel(id){return id==='0'?'ไม่รับเงินปันผล (ขั้นต่ำ)':'สถานการณ์ '+id;}
+function ltiScenarios(data){
+ return [{id:'0',totalDividend:0,totalSurvival:data.totalGuaranteedSurvival,terminalMaturity:0},...data.scenarios];
+}
+function ltiSummary(data){
+ const pairs=[[data.premiumStatus==='qaEstimate'?'เบี้ยรายปี (ประมาณการ QA)':'เบี้ยรายปี',data.annualPremium],['เบี้ยรวม 9 ปี',data.totalPremium],['เงินคืนรายงวดรวม',data.totalCash],['เงินครบกำหนดสัญญา',data.maturity],['รวมผลประโยชน์รับรองเมื่ออยู่ครบสัญญา',data.totalGuaranteedSurvival]];
+ return '<div class="lti-qa-summary">'+pairs.map(([l,v],i)=>'<div class="ss-qa-card '+(i===4?'ss-qa-total':'')+'"><div>'+l+'</div><strong>'+ltiMoney(v)+(v===null?'':' บาท')+'</strong></div>').join('')+'</div>';
+}
+function ltiTimeline(data,sum){
+ const r=data.rows,stages=[['ปี 1','เริ่มชำระเบี้ย','—'],['ปี 2–10','1%',ltiMoney(r.find(x=>x.year===2)?.cash)],['ปี 11–20','2%',ltiMoney(r.find(x=>x.year===11)?.cash)],['ปี 21 ถึงก่อนครบสัญญา','3%',ltiMoney(r.find(x=>x.year===21)?.cash)],['ครบอายุ 99','900%',ltiMoney(data.maturity)]];
+ return '<div class="ss-qa-chart"><div class="ss-v13-payrow"><div class="ss-v13-label">ชำระเบี้ย 9 ปี</div><div class="ss-v13-years" style="grid-template-columns:repeat(9,minmax(0,1fr))">'+Array.from({length:9},(_,i)=>'<span>'+(i+1)+'</span>').join('')+'</div><div class="ss-v13-gap">ถึงอายุ 99 ปี</div></div><div class="ss-v13-returnlabel">เงินคืนรับรอง (% ของทุน / ปี)</div><div class="lti-qa-stage">'+stages.map(([age,pct,a])=>'<div>'+age+'<b>'+pct+'</b><span>'+a+(a==='—'?'':' บาท')+'</span></div>').join('')+'</div><div class="lti-qa-dividend"><b>เงินปันผลรายงวด (Cash Dividend)</b> ปีที่ 2 เป็นต้นไป • <b>เงินปันผลเมื่อสิ้นสุดสัญญา (Terminal Dividend)</b> ตามเงื่อนไขเริ่มปีที่ 10 / ครบสัญญา • ไม่รับรองการจ่าย</div><div class="ss-qa-source">ฐานทุนตามปี 100%–900% ไม่ใช่ยอดกรณีเสียชีวิตจริง; ยอดเสียชีวิตต้องตรวจเทียบ iPoS+</div></div>';
+}
+function ltiScenarioTable(data,selected){
+ return '<table class="lti-qa-table"><thead><tr><th>สถานการณ์</th><th>ผลรับรองรวม</th><th class="lti-qa-variable">เงินปันผลรวม*</th><th class="lti-qa-variable">TD เมื่อครบสัญญา*</th><th>รวมเงินรับ*</th></tr></thead><tbody>'+ltiScenarios(data).map(s=>'<tr class="'+(s.id===selected?'lti-qa-selected':'')+'"><td>'+ltiScenarioLabel(s.id)+'</td><td>'+ltiMoney(data.totalGuaranteedSurvival)+'</td><td class="lti-qa-variable">'+ltiMoney(s.totalDividend)+'</td><td class="lti-qa-variable">'+ltiMoney(s.terminalMaturity)+'</td><td>'+ltiMoney(s.totalSurvival)+'</td></tr>').join('')+'</tbody></table><div class="ss-qa-source">* เงินปันผลเป็นตัวอย่างไม่รับรองการจ่าย; เงินปันผลรวมรวม TD เมื่อครบสัญญาแล้ว ไม่บวกซ้ำ • — = ยังไม่มีข้อมูล ไม่ใช่ศูนย์</div>';
+}
+function ltiAnnualTable(rows,id){
+ const headers=['ปี','อายุต้นปี','เบี้ยรายปี','เงินคืน / ครบสัญญา','กรณีเสียชีวิต','ปันผลรายงวด*','TD เสียชีวิต*','TD ครบสัญญา*','รวมกรณีเสียชีวิต*'];
+ return '<table class="lti-qa-table"><thead><tr>'+headers.map((t,i)=>'<th'+(i>=5&&i<=7?' class="lti-qa-variable"':'')+'>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>{const d=id==='0'?{cashDividend:0,terminalDeath:0,terminalMaturity:0,deathTotal:r.deathBenefit}:r.dividends[id]||{};const values=[r.year,r.ageStart,r.premium,r.cash+r.maturity,r.deathBenefit,d.cashDividend,d.terminalDeath,d.terminalMaturity,d.deathTotal];return '<tr>'+values.map((v,i)=>'<td'+(i>=5&&i<=7?' class="lti-qa-variable"':'')+'>'+(i<2?v:ltiMoney(v))+'</td>').join('')+'</tr>';}).join('')+'</tbody></table>';
+}
+function ltiDisclosure(data){
+ const premium=data.premiumStatus==='qaEstimate'?'เบี้ยประมาณการ QA จากตัวอย่างที่มี ยังไม่ยืนยันกับ iPoS+ • ':'';
+ const brochure=data.sourceMode==='brochure'?'ตัวอย่างทางการจากโบรชัวร์: ยอดรวมอาจต่างจากผลบวกตัวเลขรายแถวที่ปัดเศษ • ':'';
+ return '<div class="ss-qa-warning" role="note">'+escapeResourceHtml(premium+brochure)+'เงินปันผลไม่รับรองการจ่าย • ช่อง — คือยังไม่มีข้อมูลที่ตรวจสอบแล้ว • ใช้เพื่อทดสอบแนวคิดเท่านั้น กรุณาตรวจสอบ iPoS+ ก่อนนำผลไปใช้</div>';
+}
+function ltiResources(){
+ const resources=getProductResources('lifetimeIncomeFoundation');
+ const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ return '<div class="ss-qa-resources">'+buildBrochureSlot('lifetimeIncomeFoundation',resources.brochure,{},true)+savingSureEducationNote()+(day>='2026-10-01'&&day<='2026-12-31'?buildPaymentCard(resources.payment,true):'')+'</div>';
+}
+function buildLifetimeQaReport(snapshot){
+ if(!savingsQaMode||snapshot?.data?.plan!=='lifetimeIncome'||!snapshot.data.rows.length)throw Error('ข้อมูล 9/99 ไม่พร้อม');
+ const d=snapshot.data,id=snapshot.scenario,esc=escapeResourceHtml,pages=[];
+ const head='<div class="rp-report-head"><div class="rp-report-title">AIA Lifetime Income 9/99 (Par)</div><div class="rp-report-sum"><div class="l">จำนวนเงินเอาประกันภัย</div><div class="v">'+ltiMoney(snapshot.sum)+' บาท</div></div></div>';
+ const meta='<div class="rp-report-meta"><div class="cell"><div class="l">อายุ / เพศ</div><div class="v">'+snapshot.age+' ปี / '+(d.reference?'ไม่ยืนยันเพศ':esc(snapshot.gender))+'</div></div><div class="cell"><div class="l">ชำระเบี้ย / คุ้มครอง</div><div class="v">9 ปี / ถึง 99 ปี</div></div><div class="cell"><div class="l">สถานการณ์ที่ตรวจ</div><div class="v">'+esc(ltiScenarioLabel(id))+'</div></div></div>';
+ pages.push(head+meta+ltiSummary(d)+'<div class="rp-section-title">1 ผลประโยชน์ด้านการออม</div>'+ltiTimeline(d,snapshot.sum)+'<div class="rp-section-title">2 เปรียบเทียบเงินปันผล 4 สถานการณ์ (บาท)</div>'+ltiScenarioTable(d,id)+ltiDisclosure(d)+'<p class="ss-qa-source">แหล่งข้อมูล: '+esc(d.source||'—')+'</p>'+ltiResources());
+ for(let i=0;i<d.rows.length;i+=19)pages.push(head+'<div class="rp-section-title">3 ตารางรายปี — '+esc(ltiScenarioLabel(id))+' (บาท)</div><div class="lti-qa-ledger">'+ltiAnnualTable(d.rows.slice(i,i+19),id)+'</div><p class="ss-qa-source">อายุ ณ ต้นปี • TD ครบสัญญาแสดงเฉพาะปีสุดท้าย • TD เสียชีวิตเป็นคนละกรณีกับการอยู่ครบสัญญา • — = ยังไม่มีข้อมูล</p>'+ltiDisclosure(d)+savingSureEducationNote());
+ return '<div class="rp-report"><div class="rp-report-pages">'+pages.map((p,i)=>'<section class="ex-report-page ss-qa-report-page lti-qa-report-page"><div class="ex-report-inner">'+p+'<div class="rp-page-number">หน้า '+(i+1)+' / '+pages.length+' • Lifetime Income 9/99 — Internal QA</div></div></section>').join('')+'</div></div>';
+}
+async function downloadLifetimeQaPDF(btn){
+ if(btn.dataset.busy==='1')return;const pages=[...document.querySelectorAll('.rp-preview-pdf-source .lti-qa-report-page')];
+ if(!pages.length||!window.jspdf?.jsPDF){alert('ไม่พบรายงานหรือระบบ PDF');return;}
+ const old=btn.textContent;btn.dataset.busy='1';btn.disabled=true;btn.textContent='กำลังสร้าง PDF...';
+ try{if(document.fonts?.ready)await document.fonts.ready;await waitForReportResourceImages(pages[0].parentElement);fitReportA4Contents(pages[0].parentElement);const {jsPDF}=window.jspdf,pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});for(let i=0;i<pages.length;i++){if(i)pdf.addPage('a4','portrait');const canvas=await renderReportPageToCanvas(pages[i]);pdf.addImage(canvas.toDataURL('image/png'),'PNG',0,0,210,297,undefined,'FAST');}const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=t=>date.find(p=>p.type===t)?.value;await savePdfCrossDevice(pdf,'Lifetime Income 9-99_'+part('year')+'-'+part('month')+'-'+part('day')+'.pdf');}catch(e){alert(e.message||'สร้าง PDF ไม่สำเร็จ');}finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent=old;}
+}
 function viewLifetimeQaV2(app){
-  app.innerHTML=panelShell('savings','AIA Lifetime Income 9/99 (Par)','ชำระเบี้ย 9 ปี • คุ้มครองถึงอายุ 99 ปี • Internal QA V2.6');
-  const panel=app.querySelector('.panel');
-  panel.querySelector('.rp-selected-badge').textContent='Internal QA';
-  const note=document.createElement('p');note.textContent='คำนวณจากอายุ เพศ และทุนประกันโดยอัตโนมัติ • ข้อมูลที่ยังไม่มีจะแสดง — ไม่ใช่ศูนย์ • ไม่รวมภาษีหรือดอกเบี้ยสะสม • ห้ามใช้เสนอขาย';note.style.cssText='background:#fff1d5;padding:12px;border-radius:8px;font-size:13px';panel.appendChild(note);
-  const limits=document.createElement('p');limits.style.cssText='color:#a32129;font-weight:700;font-size:13px';limits.textContent='อายุรับประกัน 15 วัน – 65 ปี • ทุนประกันขั้นต่ำ 100,000 บาท • อายุไม่ครบ 1 ปี ยังไม่เปิดคำนวณ QA';panel.appendChild(limits);
-  const toolbar=document.createElement('div');toolbar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0';
-  const ref=document.createElement('button');ref.type='button';ref.className='tab savings';ref.textContent='โหลดกรณีอ้างอิง AIA อายุ 51 ปี';
-  ref.onclick=()=>{state.age=51;state.sum=100000;document.getElementById('in-age').value='51';document.getElementById('in-sum').value='100,000';lifetimeQaReference=true;render();};toolbar.appendChild(ref);
-  const normal=document.createElement('button');normal.type='button';normal.className='tab savings';normal.textContent='ใช้ข้อมูลที่กรอกจริง';normal.onclick=()=>{lifetimeQaReference=false;render();};toolbar.appendChild(normal);
-  panel.appendChild(toolbar);
-  const status=document.createElement('p');status.setAttribute('role','status');panel.appendChild(status);
-  const area=document.createElement('div');panel.appendChild(area);
-  const pdf=document.createElement('div');pdf.className='export-row';pdf.innerHTML='<button class="btn-export" disabled>PDF ยังไม่เปิดใช้งาน</button>';panel.appendChild(pdf);
-  const age=Number(document.getElementById('in-age').value),sum=parseInsuredAmount(document.getElementById('in-sum').value),gender=state.gender;
-  if(!document.getElementById('in-age').value.trim()||!Number.isInteger(age)||age<1||age>65||!validateSumInsured(sum).ok||!Number.isSafeInteger(sum)){status.style.color='#a32129';status.style.fontWeight='700';status.textContent=age===0?'อายุ 15 วัน – ต่ำกว่า 1 ปี อยู่ในเกณฑ์รับประกัน แต่ยังไม่มีอัตราเบี้ยทารกที่ยืนยัน จึงล็อกการคำนวณ QA': 'ไม่สามารถคำนวณ: อายุไม่เกิน 65 ปี และทุนประกันขั้นต่ำ 100,000 บาท (ทุนเต็มบาท)';return;}
-  const reference=lifetimeQaReference&&age===51&&sum===100000;
-  if(!reference)lifetimeQaReference=false;
-  status.textContent='กำลังคำนวณ…';
-  const controller=new AbortController();savingsQaRequest=controller;
-  const timer=setTimeout(async()=>{
-    try{
-      if(controller.signal.aborted)return;
-      const response=await fetch('/agent/calculators/savings-preview/calculate',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'same-origin',signal:controller.signal,body:JSON.stringify({plan:'lifetimeIncome',issueAge:age,gender,sumAssured:sum,reference})});
-      const data=await response.json();if(!response.ok)throw Error(data.error||'คำนวณไม่สำเร็จ');
-      if(controller.signal.aborted||!panel.isConnected)return;
-      status.textContent=reference?'กรณีอ้างอิง AIA: อายุ 51 ปี ทุน 100,000 บาท — ยังไม่ยืนยันเพศ; ไม่ใช่ผลคำนวณเบี้ยตามเพศที่เลือก':data.annualPremium===null?'ยังไม่มีอัตราเบี้ยอ้างอิงสำหรับอายุและเพศนี้':data.premiumStatus==='qaEstimate'?'เบี้ยประมาณการตามสัดส่วนทุนเพื่อ QA เท่านั้น — ยังไม่ยืนยันกับ AIA': 'คำนวณจากข้อมูลอ้างอิง — รอ QA เทียบ AIA';
-      draw(data);
-    }catch(e){if(!controller.signal.aborted&&panel.isConnected)status.textContent=e.message||'คำนวณไม่สำเร็จ';}
-    finally{if(savingsQaRequest===controller)savingsQaRequest=null;}
-  },250);
-  controller.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
-  function draw(data){
-    area.replaceChildren();
-    const fmtQa=v=>v===null||v===undefined?'—':fmt20(v);
-    const scenarioBar=document.createElement('div');scenarioBar.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:16px 0';
-    for(const sc of data.scenarios){const b=document.createElement('button');b.type='button';b.className='tab savings'+(sc.id===lifetimeQaScenario?' active':'');b.textContent='สถานการณ์ '+sc.id;b.setAttribute('aria-pressed',String(sc.id===lifetimeQaScenario));b.onclick=()=>{lifetimeQaScenario=sc.id;draw(data);};scenarioBar.appendChild(b);}
-    area.appendChild(scenarioBar);
-    const selected=data.scenarios.find(s=>s.id===lifetimeQaScenario);
-    const wrap=document.createElement('div');wrap.className='summary smart-summary-grid';
-    const pairs=[[data.premiumStatus==='qaEstimate'?'เบี้ยรายปี (ประมาณการ)':'เบี้ยรายปี',data.annualPremium],['เบี้ยสะสม 9 ปี',data.totalPremium],['เงินคืนรายงวด',data.totalCash],['เงินครบสัญญา',data.maturity],['เงินปันผลรวม (ไม่รับรอง)',selected.totalDividend],['เงินรับรวมตามสถานการณ์',selected.totalSurvival]];
-    for(const [label,val] of pairs){const stat=document.createElement('div');stat.className='stat';const l=document.createElement('div');l.className='lbl';l.textContent=label;const v=document.createElement('div');v.className='val';v.textContent=fmtQa(val);stat.append(l,v);wrap.appendChild(stat);}area.appendChild(wrap);
-    const source=document.createElement('p');source.textContent='แหล่งข้อมูล: '+data.source+' • เงินปันผลไม่รับรองการจ่าย • เงินปันผลรายปีที่ไม่มีข้อมูลจริงใช้ตัวอย่าง Factor จาก Brochure เพื่อ QA เท่านั้น ไม่ใช่อัตราประกาศของ AIA';source.style.fontSize='12px';area.appendChild(source);
-    const timeline=document.createElement('div');timeline.className='chart-wrap';timeline.innerHTML='<h3>ภาพแสดงผลประโยชน์และความคุ้มครองชีวิต</h3>';area.appendChild(timeline);
-    const scroll=document.createElement('div');scroll.style.overflowX='auto';timeline.appendChild(scroll);
-    const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 1100 320');svg.style.cssText='width:100%;min-width:850px;display:block';scroll.appendChild(svg);
-    function shape(tag,attrs,txt){const el=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,String(v)));if(txt!==undefined)el.textContent=txt;svg.appendChild(el);return el;}
-    const rect=(x,y,w,h,fill)=>shape('rect',{x,y,width:w,height:h,rx:5,fill});
-    const txt=(x,y,t,size=12,fill='#0F1B2E',anchor='middle')=>shape('text',{x,y,'font-size':size,fill,'text-anchor':anchor,'font-family':'sans-serif'},t);
-    rect(0,0,1100,320,'#F7F3EA');txt(12,22,'ฐานความคุ้มครองตามทุน (ไม่ใช่ผลประโยชน์เสียชีวิตฉบับสมบูรณ์)',13,'#0F1B2E','start');
-    const groups=[...data.rows.slice(0,10).map(r=>({label:String(r.year),r})),{label:'11–20',r:data.rows[10]},{label:'21–'+(data.rows.length-1),r:data.rows[20]},{label:'ครบสัญญา',r:data.rows.at(-1)}];
-    const x0=132,w=73;
-    groups.forEach((g,i)=>{const x=x0+i*w,h=14+Math.min(g.r.year,9)*8;rect(x,122-h,w-5,h,'#9692B0');txt(x+(w-5)/2,122-h+12,Math.min(g.r.year,9)*100+'%',11,'white');txt(x+(w-5)/2,137,fmtQa(g.r.baseCoverage),9);rect(x,145,w-5,22,'#A98143');txt(x+(w-5)/2,160,g.label,10,'white');if(i<9){shape('path',{d:'M'+(x+33)+' 174 l-6 10 h12 Z',fill:'#A98143'});}const cash=g.r.maturity||g.r.cash;rect(x,196,w-5,30,'#E1F1E8');txt(x+(w-5)/2,208,g.r.maturity?'900%':g.r.cashPct+'%',10);txt(x+(w-5)/2,221,fmtQa(cash),9);if(g.r.year>=2&&!g.r.maturity)shape('circle',{cx:x+(w-5)/2,cy:242,r:4,fill:'#9692B0'});});
-    txt(10,160,'ปีกรมธรรม์',12,'#0F1B2E','start');txt(10,184,'▲ ชำระเบี้ย',12,'#A98143','start');txt(10,215,'เงินคืน (บาท)',12,'#0F1B2E','start');txt(10,246,'เงินปันผล* (ถ้ามี)',10,'#555078','start');
-    rect(x0+9*w,260,4*w-5,24,'#9692B0');txt(x0+11*w,276,'Terminal Dividend* ตั้งแต่ปีที่ 10',11,'white');
-    txt(12,305,'* ไม่รับรอง • — = ยังไม่มีข้อมูล • ช่วงปีแบบย่อ • ครบสัญญาอายุ 99 ปี',11,'#0F1B2E','start');
-    const tabs=document.createElement('div');tabs.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:16px 0';
-    for(const [id,label] of [['benefits','ผลประโยชน์'],['premium','เบี้ยรวม']]){const b=document.createElement('button');b.type='button';b.className='tab savings'+(id===lifetimeQaTab?' active':'');b.textContent=label;b.setAttribute('aria-pressed',String(id===lifetimeQaTab));b.onclick=()=>{lifetimeQaTab=id;draw(data);};tabs.appendChild(b);}area.appendChild(tabs);
-    const ledger=document.createElement('div');ledger.className='ledger-wrap';ledger.style.overflowX='auto';area.appendChild(ledger);
-    const rows=data.rows.map(r=>({...r,age:r.ageStart,returnAmount:r.maturity||r.cash,...r.dividends[lifetimeQaScenario]}));
-    const common=[{key:'year',label:'ปีกรมธรรม์'},{key:'age',label:'อายุ (ต้นปี)'}];
-    const cols=lifetimeQaTab==='benefits'?[['deathBenefit','ชีวิต (บาท)'],['premium','เบี้ยหลัก'],['returnAmount','เงินคืน'],['cashDividend','เงินปันผล*'],['terminalDeath','เงินปันผลเมื่อสัญญาสิ้นสุดกรณีเสียชีวิต'],['deathTotal','รวม³']]:[['premium','เบี้ยรายปี'],['cumulativePremium','เบี้ยสะสม']];
-    renderLedger(ledger,rows,common.concat(cols.map(([key,label])=>({key,label,format:fmt20}))));
-    const foot=document.createElement('p');foot.style.fontSize='12px';foot.textContent='อายุ ณ ต้นปีกรมธรรม์ • เงินครบสัญญาอยู่แถวอายุ 98 เมื่อสิ้นปีเข้าสู่อายุ 99 • ชีวิต = ผลประโยชน์กรณีเสียชีวิตที่ยืนยันแล้ว • รวม³ = ชีวิต + เงินปันผลเมื่อสัญญาสิ้นสุดกรณีเสียชีวิต (ไม่รับรอง) • ไม่แสดงตารางเวนคืน • * เงินปันผลอาจเป็นค่าประมาณสำหรับ QA • — = ยังไม่มีข้อมูล';area.appendChild(foot);
-  }
+ if(!savingsQaMode){app.textContent='กำลังพัฒนา';return;}
+ app.innerHTML=panelShell('savings','AIA Lifetime Income 9/99 (Par)','ชำระเบี้ย 9 ปี • คุ้มครองถึงอายุ 99 ปี • Design Preview (QA)');
+ const panel=app.querySelector('.panel');panel.querySelector('.rp-selected-badge').textContent='Internal QA';
+ const limits=document.createElement('div');limits.className='ss-qa-warning';limits.textContent='อายุรับประกัน 15 วัน–65 ปี • รองรับการทดสอบอายุเต็มปี 1–65 ปี • ทุนขั้นต่ำ 100,000 บาท • ยังไม่รวมสัญญาเพิ่มเติม ภาษี หรือเวนคืน';panel.appendChild(limits);
+ const toolbar=document.createElement('div');toolbar.className='lti-qa-scenarios';
+ function button(label,fn){const b=document.createElement('button');b.type='button';b.className='tab savings';b.textContent=label;b.onclick=fn;toolbar.appendChild(b);}
+ function setCase(age,sum,gender,reference){state.age=age;state.sum=sum;state.gender=gender;document.getElementById('in-age').value=String(age);document.getElementById('in-sum').value=sum.toLocaleString('en-US');document.getElementById('in-gender').value=gender;lifetimeQaReference=reference;render();}
+ button('ตัวอย่าง Brochure หญิง 35 ปี / ทุน 119,190',()=>setCase(35,119190,'หญิง',false));
+ button('กรณีอ้างอิง AIA อายุ 51 ปี / ทุน 100,000',()=>setCase(51,100000,state.gender,true));
+ panel.appendChild(toolbar);
+ const status=document.createElement('p');status.setAttribute('role','status');panel.appendChild(status);
+ const area=document.createElement('div');area.className='lti-qa-web';panel.appendChild(area);
+ const pdf=document.createElement('button');pdf.type='button';pdf.className='btn-export';pdf.textContent='ดูใบสรุปฉบับเต็ม (Internal QA)';pdf.disabled=true;panel.appendChild(pdf);
+ const age=Number(document.getElementById('in-age').value),sum=parseInsuredAmount(document.getElementById('in-sum').value),gender=state.gender;
+ if(!document.getElementById('in-age').value.trim()||!Number.isInteger(age)||age<1||age>65||!validateSumInsured(sum).ok||!Number.isSafeInteger(sum)){status.textContent='กรุณากรอกอายุเต็มปี 1–65 ปี และทุนประกันจำนวนเต็มตามเงื่อนไข';return;}
+ const reference=lifetimeQaReference&&age===51&&sum===100000;if(!reference)lifetimeQaReference=false;
+ const controller=new AbortController();savingsQaRequest=controller;status.textContent='กำลังคำนวณ…';
+ const timer=setTimeout(async()=>{try{
+ const response=await fetch('/agent/calculators/savings-preview/calculate',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'same-origin',signal:controller.signal,body:JSON.stringify({plan:'lifetimeIncome',issueAge:age,gender,sumAssured:sum,reference})});
+ const data=await response.json();if(!response.ok)throw Error(data.error||'คำนวณไม่สำเร็จ');if(controller.signal.aborted||!panel.isConnected||savingsQaRequest!==controller)return;
+ status.textContent=data.sourceMode==='brochure'?'โหลดตัวอย่างจาก Brochure ทางการ — ยังต้องเทียบ iPoS+':data.premiumStatus==='qaEstimate'?'เบี้ยประมาณการ QA — เงินปันผลที่ยังไม่มีข้อมูลจะไม่แสดงตัวเลข':'ข้อมูลอ้างอิง QA — ต้องเทียบ iPoS+';
+ function draw(){
+ area.innerHTML=ltiSummary(data)+'<div class="ledger-wrap"><h3>ภาพแสดงผลประโยชน์ตามระยะเวลา</h3>'+ltiTimeline(data,sum)+'</div><div class="ledger-wrap"><h3>เปรียบเทียบเงินปันผล 4 สถานการณ์ (บาท)</h3>'+ltiScenarioTable(data,lifetimeQaScenario)+'</div>';
+ const bar=document.createElement('div');bar.className='lti-qa-scenarios';for(const s of ltiScenarios(data)){const b=document.createElement('button');b.type='button';b.className='tab savings'+(s.id===lifetimeQaScenario?' active':'');b.textContent=ltiScenarioLabel(s.id);b.setAttribute('aria-pressed',String(s.id===lifetimeQaScenario));b.onclick=()=>{lifetimeQaScenario=s.id;draw()};bar.appendChild(b);}area.appendChild(bar);
+ const table=document.createElement('div');table.className='ledger-wrap lti-qa-ledger';table.innerHTML='<h3>ตารางผลประโยชน์รายปี — '+escapeResourceHtml(ltiScenarioLabel(lifetimeQaScenario))+'</h3>'+ltiAnnualTable(data.rows,lifetimeQaScenario);area.appendChild(table);area.insertAdjacentHTML('beforeend',ltiDisclosure(data)+'<p class="ss-qa-source">แหล่งข้อมูล: '+escapeResourceHtml(data.source||'—')+'</p>');
+ pdf.disabled=false;pdf.onclick=()=>showReportPreview('lifetimeQa',{data,age,sum,gender,scenario:lifetimeQaScenario});
+ }
+ draw();
+ }catch(e){if(!controller.signal.aborted&&panel.isConnected)status.textContent=e.message||'คำนวณไม่สำเร็จ';}finally{if(savingsQaRequest===controller)savingsQaRequest=null;}},250);
+ controller.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
 }
 
 /* ===================== main render ===================== */
