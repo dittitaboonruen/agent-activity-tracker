@@ -35,6 +35,7 @@ function proposalPdfFilename(raw: string, reportTitle = "", now = new Date()): s
     "pay25": "15 Pay 25",
     "5pay10": "AIA 5Pay10",
     "saving-sure": "Saving Sure",
+    "lifetime-income": "AIA Lifetime Income 9-99",
     "annuityfix": "Annuity Fix",
     "annuitysure": "Annuity Sure",
     "legacy-prestige-plus": "AIA Legacy Prestige Plus",
@@ -56,7 +57,7 @@ function proposalPdfFilename(raw: string, reportTitle = "", now = new Date()): s
   return safePdfFilename(`${plan}_${day}.pdf`);
 }
 
-export default function CalculatorPdfDelivery({savingSureEducation=false}:{savingSureEducation?:boolean} = {}) {
+export default function CalculatorPdfDelivery({savingSureEducation=false,lifetimeIncomeEducation=false}:{savingSureEducation?:boolean;lifetimeIncomeEducation?:boolean} = {}) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const urlRef = useRef<string | null>(null);
   const [document, setDocument] = useState<PdfDocument | null>(null);
@@ -210,7 +211,7 @@ export default function CalculatorPdfDelivery({savingSureEducation=false}:{savin
       <iframe
         ref={frameRef}
         title="เครื่องมือคำนวณและจัดทำใบสรุปประกอบการเสนอขาย"
-        src={savingSureEducation ? "/illustrations/royal_partners_illustration_tool.html?savingSureEducation=1&v=saving-sure-education-clean-20261228" : "/illustrations/royal_partners_illustration_tool.html"}
+        src={"/illustrations/royal_partners_illustration_tool.html?"+new URLSearchParams({...(savingSureEducation?{savingSureEducation:"1"}:{}),...(lifetimeIncomeEducation?{lifetimeEducation:"1"}:{}),v:"lifetime-income-education-20261229"}).toString()}
         sandbox="allow-scripts allow-downloads allow-same-origin allow-modals allow-popups allow-popups-to-escape-sandbox"
         referrerPolicy="no-referrer"
         style={{

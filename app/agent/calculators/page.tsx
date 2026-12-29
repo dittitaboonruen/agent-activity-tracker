@@ -1,6 +1,7 @@
 import Link from "next/link";
 import CalculatorPdfDelivery from "./CalculatorPdfDelivery";
 import { canUseSavingSureEducation } from "@/lib/saving-sure-education-access";
+import { canUseLifetimeIncomeEducation } from "@/lib/lifetime-income-education-access";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,7 @@ export const metadata = {
 };
 
 export default async function CalculatorPage() {
-  const savingSureEducation = await canUseSavingSureEducation();
+  const [savingSureEducation,lifetimeIncomeEducation] = await Promise.all([canUseSavingSureEducation(),canUseLifetimeIncomeEducation()]);
   return (
     <main
       style={{
@@ -38,7 +39,7 @@ export default async function CalculatorPage() {
         </h1>
 
 
-        <CalculatorPdfDelivery savingSureEducation={savingSureEducation} />
+        <CalculatorPdfDelivery savingSureEducation={savingSureEducation} lifetimeIncomeEducation={lifetimeIncomeEducation} />
       </div>
     </main>
   );
