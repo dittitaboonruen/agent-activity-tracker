@@ -211,7 +211,7 @@ export default function CalculatorPdfDelivery({savingSureEducation=false,lifetim
       <iframe
         ref={frameRef}
         title="เครื่องมือคำนวณและจัดทำใบสรุปประกอบการเสนอขาย"
-        src={"/illustrations/royal_partners_illustration_tool.html?"+new URLSearchParams({...(savingSureEducation?{savingSureEducation:"1"}:{}),...(lifetimeIncomeEducation?{lifetimeEducation:"1"}:{}),v:"lifetime-income-education-20261229"}).toString()}
+        src={"/illustrations/royal_partners_illustration_tool.html?"+new URLSearchParams({...(savingSureEducation?{savingSureEducation:"1"}:{}),...(lifetimeIncomeEducation?{lifetimeEducation:"1"}:{}),v:"saving-sure-copy-20261229"}).toString()}
         sandbox="allow-scripts allow-downloads allow-same-origin allow-modals allow-popups allow-popups-to-escape-sandbox"
         referrerPolicy="no-referrer"
         style={{
