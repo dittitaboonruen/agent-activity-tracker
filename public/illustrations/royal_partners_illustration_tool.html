@@ -19346,16 +19346,16 @@ function ltiSummary(data){
  const pairs=[[data.premiumStatus==='qaEstimate'?'เบี้ยรายปี (ประมาณการ QA)':'เบี้ยรายปี',data.annualPremium],['เบี้ยรวม 9 ปี',data.totalPremium],['เงินคืนรายงวดรวม',data.totalCash],['เงินครบกำหนดสัญญา',data.maturity]];
  return '<div class="lti-qa-summary">'+pairs.map(([l,v])=>'<div class="ss-qa-card"><div>'+l+'</div><strong>'+ltiMoney(v)+(v===null?'':' บาท')+'</strong></div>').join('')+'</div>';
 }
-function ltiTimeline(data,sum){
+function ltiTimeline(data,sum,pdf=false){
  const years=['1','2','3','4','5','6','7','8','9','10','11','20','21','98','99'];
  const cell=(cls,row,col,content,style='')=>'<div class="'+cls+'" style="grid-row:'+row+';grid-column:'+col+';'+style+'">'+content+'</div>';
- let h=cell('lti-timeline-label',1,1,'ชีวิต <small>% ของทุนประกัน</small>')+cell('lti-timeline-label',2,1,'ระยะเวลาคุ้มครอง')+cell('lti-timeline-label',3,1,'ระยะเวลาชำระเบี้ย')+cell('lti-timeline-label',4,1,'เงินคืน <small>% ของทุนประกัน</small>')+cell('lti-timeline-label',5,1,'เงินปันผล*');
+ let h=cell('lti-timeline-label',1,1,pdf?'ชีวิต <small>ฐานทุนประกัน (%)</small>':'ชีวิต <small>% ของทุนประกัน</small>')+cell('lti-timeline-label',2,1,'ระยะเวลาคุ้มครอง')+cell('lti-timeline-label',3,1,'ระยะเวลาชำระเบี้ย')+cell('lti-timeline-label',4,1,'เงินคืน <small>% ของทุนประกัน</small>')+cell('lti-timeline-label',5,1,pdf?'เงินปันผล <small>ไม่รับรองการจ่าย</small>':'เงินปันผล*');
  for(let i=1;i<=8;i++)h+=cell('lti-timeline-bar',1,i+1,(i*100)+'%','height:'+(16+i*5.1)+'px');
  h+=cell('lti-timeline-bar',1,'10/17','900%','height:65px');
  h+='<div class="lti-timeline-period"></div>';
  years.forEach((y,i)=>{h+=cell('lti-timeline-year',2,i+2,i>=13?'อายุ '+y:y);if(i<9)h+=cell('lti-timeline-premium',3,i+2,'▲');if(i>0){let pct=i===14?'900%':i<=9?'1%':i<=11?'2%':'3%';h+=cell('lti-timeline-cash',4,i+2,pct);if(i<14)h+=cell('lti-timeline-dot',5,i+2,'');}});
- h+=cell('lti-timeline-td',6,'11/17','เงินปันผลเมื่อสิ้นสุดสัญญา (TD)*')+cell('lti-timeline-final',5,16,'TD');
- return '<div class="lti-timeline-scroll"><div class="lti-timeline-grid" role="img" aria-label="ฐานความคุ้มครองเพิ่ม 100 ถึง 900 เปอร์เซ็นต์ ชำระเบี้ย 9 ปี เงินคืนตามช่วงเวลา และครบสัญญา 900 เปอร์เซ็นต์">'+h+'</div></div><div class="ss-qa-source">ชีวิต = ฐานความคุ้มครองตามทุน ไม่ใช่ยอดกรณีเสียชีวิตจริง • ปี 12–19 และ 22 ถึงอายุ 98 ดำเนินต่อเนื่อง • * เงินปันผลไม่รับรองการจ่าย</div>';
+ h+=cell('lti-timeline-td',6,'11/17',pdf?'เงินปันผลเมื่อสิ้นสุดสัญญา (TD)':'เงินปันผลเมื่อสิ้นสุดสัญญา (TD)*')+cell('lti-timeline-final',5,16,'TD');
+ return '<div class="lti-timeline-scroll"><div class="lti-timeline-grid" role="img" aria-label="ฐานความคุ้มครองเพิ่ม 100 ถึง 900 เปอร์เซ็นต์ ชำระเบี้ย 9 ปี เงินคืนตามช่วงเวลา และครบสัญญา 900 เปอร์เซ็นต์">'+h+'</div></div>'+(pdf?'':'<div class="ss-qa-source">ชีวิต = ฐานความคุ้มครองตามทุน ไม่ใช่ยอดกรณีเสียชีวิตจริง • ปี 12–19 และ 22 ถึงอายุ 98 ดำเนินต่อเนื่อง • * เงินปันผลไม่รับรองการจ่าย</div>');
 }
 function ltiAnnualTable(rows,id){
  const headers=['ปี','อายุ','ชีวิต','เบี้ยรายปี','เงินคืน','เงินปันผล','เงินปันผลเมื่อสิ้นสุดกรณีเสียชีวิต','รวม³'];
@@ -19379,8 +19379,12 @@ function buildLifetimeQaReport(snapshot){
  const d=snapshot.data,id=snapshot.scenario,esc=escapeResourceHtml,pages=[];
  const head='<div class="rp-report-head"><div class="rp-report-title">AIA Lifetime Income 9/99 (Par)</div><div class="rp-report-sum"><div class="l">จำนวนเงินเอาประกันภัย</div><div class="v">'+ltiMoney(snapshot.sum)+' บาท</div></div></div>';
  const meta='<div class="rp-report-meta"><div class="cell"><div class="l">อายุ / เพศ</div><div class="v">'+snapshot.age+' ปี / '+(d.reference?'ไม่ยืนยันเพศ':esc(snapshot.gender))+'</div></div><div class="cell"><div class="l">ชำระเบี้ย / คุ้มครอง</div><div class="v">9 ปี / ถึง 99 ปี</div></div><div class="cell"><div class="l">สถานการณ์ที่ตรวจ</div><div class="v">'+esc(ltiScenarioLabel(id))+'</div></div></div>';
- pages.push(head+meta+ltiSummary(d)+'<div class="rp-section-title">1 ผลประโยชน์ด้านการออม</div>'+ltiTimeline(d,snapshot.sum)+ltiDisclosure(d)+ltiResources());
- for(let i=0;i<d.rows.length;i+=19)pages.push(head+'<div class="rp-section-title">2 ตารางรายปี — '+esc(ltiScenarioLabel(id))+' (บาท)</div><div class="lti-qa-ledger">'+ltiAnnualTable(d.rows.slice(i,i+19),id)+'</div>'+ltiDisclosure(d)+savingSureEducationNote());
+ const ledger=(rows,continued=false)=>'<div class="rp-section-title">2 ตารางรายปี — '+esc(ltiScenarioLabel(id))+' (บาท)'+(continued?' (ต่อ)':'')+'</div><div class="lti-qa-ledger">'+ltiAnnualTable(rows,id)+'</div>';
+ // A4: start the annual ledger immediately below the chart; place all resources after the final row.
+ const firstCount=14,continuationCount=19;
+ pages.push(head+meta+ltiSummary(d)+'<div class="rp-section-title">1 ผลประโยชน์ด้านการออม</div>'+ltiTimeline(d,snapshot.sum,true)+ledger(d.rows.slice(0,firstCount)));
+ for(let i=firstCount;i<d.rows.length;i+=continuationCount)pages.push(head+ledger(d.rows.slice(i,i+continuationCount),true));
+ pages[pages.length-1]+=ltiResources();
  return '<div class="rp-report"><div class="rp-report-pages">'+pages.map((p,i)=>'<section class="ex-report-page ss-qa-report-page lti-qa-report-page"><div class="ex-report-inner">'+p+'<div class="rp-page-number">หน้า '+(i+1)+' / '+pages.length+' • Lifetime Income 9/99 — Internal QA</div></div></section>').join('')+'</div></div>';
 }
 async function downloadLifetimeQaPDF(btn){
