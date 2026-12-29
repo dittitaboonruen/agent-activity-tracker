@@ -19358,7 +19358,7 @@ function ltiTimeline(data,sum){
  return '<div class="lti-timeline-scroll"><div class="lti-timeline-grid" role="img" aria-label="ฐานความคุ้มครองเพิ่ม 100 ถึง 900 เปอร์เซ็นต์ ชำระเบี้ย 9 ปี เงินคืนตามช่วงเวลา และครบสัญญา 900 เปอร์เซ็นต์">'+h+'</div></div><div class="ss-qa-source">ชีวิต = ฐานความคุ้มครองตามทุน ไม่ใช่ยอดกรณีเสียชีวิตจริง • ปี 12–19 และ 22 ถึงอายุ 98 ดำเนินต่อเนื่อง • * เงินปันผลไม่รับรองการจ่าย</div>';
 }
 function ltiAnnualTable(rows,id){
- const headers=['ปี','อายุ','ชีวิต','เบี้ยรายปี','เงินคืน','เงินปันผล','เงินปันผลเมื่อสิ้นสุดกรณีเสียชีวิต','รวมยกกำลัง3'];
+ const headers=['ปี','อายุ','ชีวิต','เบี้ยรายปี','เงินคืน','เงินปันผล','เงินปันผลเมื่อสิ้นสุดกรณีเสียชีวิต','รวม³'];
  return '<table class="lti-qa-table"><thead><tr>'+headers.map((t,i)=>'<th'+(i>=5?' class="lti-qa-variable"':'')+'>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>{
   const d=r.dividends[id]||{},life=r.baseCoverage,td=d.terminalDeath;
   const total=Number.isFinite(life)&&Number.isFinite(td)?Math.round((life+td+Number.EPSILON)*100)/100:null;
@@ -19382,7 +19382,7 @@ function buildLifetimeQaReport(snapshot){
  const head='<div class="rp-report-head"><div class="rp-report-title">AIA Lifetime Income 9/99 (Par)</div><div class="rp-report-sum"><div class="l">จำนวนเงินเอาประกันภัย</div><div class="v">'+ltiMoney(snapshot.sum)+' บาท</div></div></div>';
  const meta='<div class="rp-report-meta"><div class="cell"><div class="l">อายุ / เพศ</div><div class="v">'+snapshot.age+' ปี / '+(d.reference?'ไม่ยืนยันเพศ':esc(snapshot.gender))+'</div></div><div class="cell"><div class="l">ชำระเบี้ย / คุ้มครอง</div><div class="v">9 ปี / ถึง 99 ปี</div></div><div class="cell"><div class="l">สถานการณ์ที่ตรวจ</div><div class="v">'+esc(ltiScenarioLabel(id))+'</div></div></div>';
  pages.push(head+meta+ltiSummary(d)+'<div class="rp-section-title">1 ผลประโยชน์ด้านการออม</div>'+ltiTimeline(d,snapshot.sum)+ltiDisclosure(d)+'<p class="ss-qa-source">แหล่งข้อมูล: '+esc(d.source||'—')+'</p>'+ltiResources());
- for(let i=0;i<d.rows.length;i+=19)pages.push(head+'<div class="rp-section-title">2 ตารางรายปี — '+esc(ltiScenarioLabel(id))+' (บาท)</div><div class="lti-qa-ledger">'+ltiAnnualTable(d.rows.slice(i,i+19),id)+'</div><p class="ss-qa-source">อายุ ณ ต้นปี • รวมยกกำลัง3 = ชีวิต + เงินปันผลเมื่อสิ้นสุดกรณีเสียชีวิต • — = ยังไม่มีข้อมูล</p>'+ltiDisclosure(d)+savingSureEducationNote());
+ for(let i=0;i<d.rows.length;i+=19)pages.push(head+'<div class="rp-section-title">2 ตารางรายปี — '+esc(ltiScenarioLabel(id))+' (บาท)</div><div class="lti-qa-ledger">'+ltiAnnualTable(d.rows.slice(i,i+19),id)+'</div><p class="ss-qa-source">อายุ ณ ต้นปี • รวม³ = ชีวิต + เงินปันผลเมื่อสิ้นสุดกรณีเสียชีวิต • — = ยังไม่มีข้อมูล</p>'+ltiDisclosure(d)+savingSureEducationNote());
  return '<div class="rp-report"><div class="rp-report-pages">'+pages.map((p,i)=>'<section class="ex-report-page ss-qa-report-page lti-qa-report-page"><div class="ex-report-inner">'+p+'<div class="rp-page-number">หน้า '+(i+1)+' / '+pages.length+' • Lifetime Income 9/99 — Internal QA</div></div></section>').join('')+'</div></div>';
 }
 async function downloadLifetimeQaPDF(btn){
@@ -19416,7 +19416,7 @@ function viewLifetimeQaV2(app){
  function draw(){
  area.innerHTML=ltiSummary(data)+'<div class="ledger-wrap"><h3>ภาพแสดงผลประโยชน์ตามระยะเวลา</h3>'+ltiTimeline(data,sum)+'</div>';
  const bar=document.createElement('div');bar.className='lti-qa-scenarios';bar.setAttribute('aria-label','เลือกสถานการณ์เงินปันผล');for(const s of ltiScenarios(data)){const b=document.createElement('button');b.type='button';b.className='tab savings'+(s.id===lifetimeQaScenario?' active':'');b.textContent=ltiScenarioLabel(s.id);b.setAttribute('aria-pressed',String(s.id===lifetimeQaScenario));b.onclick=()=>{lifetimeQaScenario=s.id;draw()};bar.appendChild(b);}area.appendChild(bar);
- const table=document.createElement('div');table.className='ledger-wrap lti-qa-ledger';table.innerHTML='<h3>ตารางผลประโยชน์รายปี — '+escapeResourceHtml(ltiScenarioLabel(lifetimeQaScenario))+'</h3>'+ltiAnnualTable(data.rows,lifetimeQaScenario)+'<p class="ss-qa-source">รวมยกกำลัง3 = ชีวิต + เงินปันผลเมื่อสิ้นสุดกรณีเสียชีวิต</p>';area.appendChild(table);area.insertAdjacentHTML('beforeend',ltiDisclosure(data)+'<p class="ss-qa-source">แหล่งข้อมูล: '+escapeResourceHtml(data.source||'—')+'</p>');
+ const table=document.createElement('div');table.className='ledger-wrap lti-qa-ledger';table.innerHTML='<h3>ตารางผลประโยชน์รายปี — '+escapeResourceHtml(ltiScenarioLabel(lifetimeQaScenario))+'</h3>'+ltiAnnualTable(data.rows,lifetimeQaScenario)+'<p class="ss-qa-source">รวม³ = ชีวิต + เงินปันผลเมื่อสิ้นสุดกรณีเสียชีวิต</p>';area.appendChild(table);area.insertAdjacentHTML('beforeend',ltiDisclosure(data)+'<p class="ss-qa-source">แหล่งข้อมูล: '+escapeResourceHtml(data.source||'—')+'</p>');
  pdf.disabled=false;pdf.onclick=()=>showReportPreview('lifetimeQa',{data,age,sum,gender,scenario:lifetimeQaScenario});
  }
  draw();
